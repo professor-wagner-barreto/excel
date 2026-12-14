@@ -3,69 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Material das aulas de Planilhas</title>
+<title>Aulas de Planilhas · Material do aluno</title>
+<meta name="description" content="Baixe as planilhas das aulas de Planilhas e faça os exercícios com correção automática no Google Planilhas.">
 <style>
-  :root { --azul: #1F4E79; --fundo: #f6f8fa; --borda: #d0d7de; }
+  :root {
+    --ink: #0f172a; --muted: #5b6474; --line: #e3e7ee; --bg: #f4f6fa;
+    --dark: #0b0d12; --accent: #1d6fe0; --accent-dark: #1557b3;
+    --ok: #1f8a4c; --warn: #b7791f;
+  }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-         color: #1f2328; background: #fff; line-height: 1.55; }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { color: var(--azul); font-size: 1.8rem; margin: 0 0 4px; }
-  .sub { color: #57606a; margin: 0 0 28px; }
-  h2 { color: var(--azul); font-size: 1.25rem; margin: 36px 0 12px; }
-  .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .card { border: 1px solid var(--borda); border-radius: 10px; padding: 18px; background: var(--fundo); }
-  .card h3 { margin: 0 0 6px; font-size: 1.1rem; }
-  .card p { margin: 0 0 14px; color: #57606a; font-size: .95rem; }
-  a.btn { display: inline-block; background: var(--azul); color: #fff; text-decoration: none;
-          padding: 10px 16px; border-radius: 8px; font-weight: 600; }
-  a.btn:hover, a.btn:focus { background: #163a5c; }
-  ol li { margin-bottom: 8px; }
-  .aviso { border-left: 4px solid #BF8F00; background: #FFF8E1; padding: 12px 16px; border-radius: 6px; }
-  kbd { font-family: inherit; background: #eef1f4; border: 1px solid var(--borda); border-radius: 4px; padding: 0 5px; }
-  footer { margin-top: 48px; color: #8c959f; font-size: .85rem; }
+         color: var(--ink); background: var(--bg); line-height: 1.6; }
+  a { color: var(--accent); }
+
+  /* ---------- topo ---------- */
+  header.hero { background: radial-gradient(1200px 400px at 80% -10%, #1b2a4a 0%, transparent 60%), var(--dark);
+                color: #fff; padding: 28px 20px 88px; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand img { height: 56px; width: auto; display: block; }
+  .brand span { border-left: 1px solid rgba(255,255,255,.25); padding-left: 16px; font-size: .9rem;
+                color: rgba(255,255,255,.75); letter-spacing: .02em; }
+  .hero h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.15; margin: 48px 0 12px; letter-spacing: -.01em; }
+  .hero p { max-width: 620px; margin: 0; color: rgba(255,255,255,.82); font-size: 1.08rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .pill { font-size: .82rem; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.09);
+          border: 1px solid rgba(255,255,255,.16); color: rgba(255,255,255,.88); }
+
+  /* ---------- cartões das aulas ---------- */
+  main { padding: 0 20px 64px; }
+  .cards { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: -56px; }
+  .card { background: #fff; border-radius: 16px; padding: 26px; border: 1px solid var(--line);
+          box-shadow: 0 10px 30px rgba(15, 23, 42, .08); display: flex; flex-direction: column; }
+  .tag { align-self: flex-start; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+         color: var(--accent); background: #e8f0fd; padding: 4px 10px; border-radius: 6px; }
+  .card h2 { margin: 12px 0 6px; font-size: 1.35rem; }
+  .card ul { margin: 4px 0 20px; padding-left: 18px; color: var(--muted); font-size: .95rem; flex: 1; }
+  .card li { margin: 2px 0; }
+  .meta { font-size: .85rem; color: var(--muted); margin-bottom: 14px; }
+  a.btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--accent);
+          color: #fff; text-decoration: none; padding: 13px 18px; border-radius: 10px; font-weight: 600;
+          transition: background .15s, transform .15s; }
+  a.btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  a.btn:focus-visible { outline: 3px solid #93b8f5; outline-offset: 2px; }
+  a.btn svg { width: 18px; height: 18px; }
+
+  /* ---------- seções ---------- */
+  section { margin-top: 56px; }
+  section h2.t { font-size: 1.4rem; margin: 0 0 6px; }
+  section p.lead { margin: 0 0 22px; color: var(--muted); }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; counter-reset: s; }
+  .steps li { counter-increment: s; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+              padding: 16px 18px 16px 64px; position: relative; }
+  .steps li::before { content: counter(s); position: absolute; left: 18px; top: 14px; width: 30px; height: 30px;
+                      border-radius: 50%; background: var(--dark); color: #fff; font-weight: 700;
+                      display: grid; place-items: center; font-size: .9rem; }
+  .alt { margin-top: 14px; font-size: .95rem; color: var(--muted); }
+
+  .legend { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .lg { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: .95rem; }
+  .lg b { display: block; margin-bottom: 2px; }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+
+  .note { margin-top: 22px; background: #fff8e6; border: 1px solid #f3dca5; border-left: 4px solid var(--warn);
+          border-radius: 10px; padding: 14px 18px; font-size: .95rem; }
+
+  footer { border-top: 1px solid var(--line); padding: 24px 20px; color: var(--muted); font-size: .85rem; background: #fff; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Material das aulas de Planilhas</h1>
-  <p class="sub">Baixe o arquivo da aula, abra no Google Planilhas e faça os exercícios. A própria planilha confere suas respostas.</p>
 
-  <h2>1. Baixe o arquivo da aula</h2>
-  <div class="cards">
-    <div class="card">
-      <h3>Aula 1</h3>
-      <p>Fórmulas, SOMA, preencher, referência com $, dividir texto, transpor, classificar, filtrar e listas suspensas.</p>
-      <a class="btn" href="arquivos/Excel1_Aluno.xlsx" download>Baixar Aula 1 (.xlsx)</a>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <span>Curso de Planilhas</span>
     </div>
-    <div class="card">
-      <h3>Aula 2</h3>
-      <p>Tabelas, SE, CONT.SE e SOMASES, PROCV e PROCX, gráficos e tabela dinâmica.</p>
-      <a class="btn" href="arquivos/Excel2_Aluno.xlsx" download>Baixar Aula 2 (.xlsx)</a>
+    <h1>Material das aulas de Planilhas</h1>
+    <p>Baixe a planilha da aula, abra no Google Planilhas e faça os exercícios. A própria planilha confere suas respostas na hora.</p>
+    <div class="pills">
+      <span class="pill">✅ Correção automática</span>
+      <span class="pill">📊 Google Planilhas</span>
+      <span class="pill">🎯 Placar de progresso</span>
     </div>
   </div>
+</header>
 
-  <h2>2. Abra no Google Planilhas</h2>
-  <ol>
-    <li>Entre em <a href="https://sheets.google.com" target="_blank" rel="noopener">sheets.google.com</a> com a sua conta Google.</li>
-    <li>Crie uma planilha em branco e vá em <strong>Arquivo &gt; Importar &gt; Fazer upload</strong>. Escolha o arquivo que você baixou.</li>
-    <li>Em "Local de importação", escolha <strong>Substituir planilha</strong> e clique em <strong>Importar dados</strong>.</li>
-    <li>Vá em <strong>Arquivo &gt; Configurações</strong> e defina a <strong>Localidade: Brasil</strong>. Assim as funções aparecem em português (SOMA, SE, PROCV) e o separador é ponto e vírgula ( ; ).</li>
-    <li>Dê um nome à planilha com o seu nome, por exemplo "Aula 1 · Maria Souza".</li>
-  </ol>
-  <p>Outro caminho: envie o arquivo para o Google Drive, abra com o Google Planilhas e use <strong>Arquivo &gt; Salvar como Planilhas Google</strong>. Trabalhe na versão convertida, não no .xlsx.</p>
+<main>
+  <div class="wrap">
+    <div class="cards">
+      <article class="card">
+        <span class="tag">Aula 1</span>
+        <h2>Fundamentos</h2>
+        <ul>
+          <li>Fórmulas, operadores e SOMA</li>
+          <li>Preencher células e referência com $</li>
+          <li>Dividir texto e transpor</li>
+          <li>Classificar, filtrar e listas suspensas</li>
+        </ul>
+        <div class="meta">34 exercícios · arquivo .xlsx</div>
+        <a class="btn" href="arquivos/Excel1_Aluno.xlsx" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          Baixar Aula 1
+        </a>
+      </article>
+      <article class="card">
+        <span class="tag">Aula 2</span>
+        <h2>Análise de dados</h2>
+        <ul>
+          <li>Tabelas e função SE</li>
+          <li>CONT.SE e SOMASES</li>
+          <li>PROCV e PROCX</li>
+          <li>Gráficos e tabela dinâmica</li>
+        </ul>
+        <div class="meta">32 exercícios · arquivo .xlsx</div>
+        <a class="btn" href="arquivos/Excel2_Aluno.xlsx" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          Baixar Aula 2
+        </a>
+      </article>
+    </div>
 
-  <h2>3. Como fazer os exercícios</h2>
-  <ul>
-    <li>Cada aba é um tema. Na coluna A estão a explicação e os enunciados.</li>
-    <li>Responda nas <strong>células amarelas com borda</strong>. Logo abaixo do enunciado aparece o status: ⏳ pendente, ✅ correto, ❌ errado (com dica) ou ⚠ faltou fórmula.</li>
-    <li><strong>Digite as fórmulas</strong> em vez de copiar do texto da explicação. Fórmula copiada do texto dá erro.</li>
-    <li>Acompanhe seu placar na aba <strong>Progresso</strong>.</li>
-  </ul>
+    <section>
+      <h2 class="t">Como abrir no Google Planilhas</h2>
+      <p class="lead">Faça isso uma vez por aula, logo depois de baixar o arquivo.</p>
+      <ol class="steps">
+        <li>Entre em <a href="https://sheets.google.com" target="_blank" rel="noopener">sheets.google.com</a> com a sua conta Google e crie uma <strong>planilha em branco</strong>.</li>
+        <li>Vá em <strong>Arquivo › Importar › Fazer upload</strong> e escolha o arquivo que você baixou.</li>
+        <li>Em "Local de importação", escolha <strong>Substituir planilha</strong> e clique em <strong>Importar dados</strong>.</li>
+        <li>Em <strong>Arquivo › Configurações</strong>, defina <strong>Localidade: Brasil</strong>. Assim as funções aparecem em português (SOMA, SE, PROCV) e o separador é o ponto e vírgula ( ; ).</li>
+        <li>Renomeie a planilha com o seu nome, por exemplo <em>Aula 1 · Maria Souza</em>.</li>
+      </ol>
+      <p class="alt">Outro caminho: envie o arquivo para o Google Drive, abra com o Google Planilhas e use <strong>Arquivo › Salvar como Planilhas Google</strong>. Trabalhe na versão convertida, não no .xlsx.</p>
+    </section>
 
-  <p class="aviso">Se aparecer um aviso de erro numa fórmula que você digitou, confira se a localidade está como Brasil e se você usou ponto e vírgula ( ; ) entre os argumentos.</p>
-
-  <footer>Material de aula para uso dos alunos.</footer>
+    <section>
+      <h2 class="t">Como fazer os exercícios</h2>
+      <p class="lead">Cada aba é um tema. Na coluna A ficam a explicação e os enunciados.</p>
+      <div class="legend">
+        <div class="lg"><b><span class="sw" style="background:#FFF2CC;border:2px solid #BF8F00"></span>Célula amarela</b>É onde você responde.</div>
+        <div class="lg"><b><span class="sw" style="background:#F2F2F2;border:1px solid #BFBFBF"></span>Célula cinza</b>São os dados do exercício. Não altere.</div>
+        <div class="lg"><b>⏳ ✅ ❌ ⚠</b>Pendente, correto, errado (com dica) ou faltou usar fórmula.</div>
+        <div class="lg"><b>🎯 Aba Progresso</b>Mostra o seu placar geral da aula.</div>
+      </div>
+      <div class="note"><strong>Digite as fórmulas</strong> em vez de copiar do texto da explicação, porque a fórmula copiada dá erro. Se uma fórmula que você digitou der erro, confira se a localidade está como Brasil e se você usou ponto e vírgula ( ; ) entre os argumentos.</div>
+    </section>
+  </div>
 </main>
+
+<footer>
+  <div class="wrap">
+    <span>Material de apoio das aulas de Planilhas.</span>
+    <span>Dúvidas? Fale com o seu instrutor.</span>
+  </div>
+</footer>
+
 </body>
 </html>

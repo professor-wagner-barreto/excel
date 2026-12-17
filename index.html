@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aulas de Planilhas · Material do aluno</title>
-<meta name="description" content="Baixe as planilhas das aulas de Planilhas e faça os exercícios com correção automática no Google Planilhas.">
+<meta name="description" content="Curso de Planilhas: baixe as planilhas das aulas e pratique no Excel ou no Google Planilhas, com correção automática.">
 <style>
   :root {
     --ink: #0f172a; --muted: #5b6474; --line: #e3e7ee; --bg: #f4f6fa;
@@ -66,6 +66,19 @@
   .lg b { display: block; margin-bottom: 2px; }
   .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
 
+  .two { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .panel h3 { margin: 0 0 4px; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; }
+  .panel .sub { margin: 0 0 16px; color: var(--muted); font-size: .92rem; }
+  .panel .steps li { background: var(--bg); border-color: transparent; }
+  .badge { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px;
+           border-radius: 6px; color: #fff; }
+  .badge.xl { background: #1d6f42; } .badge.gs { background: #188038; }
+  .diff { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px;
+          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .diff li { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: .93rem; }
+  .diff b { display: block; margin-bottom: 2px; }
+  .green { color: #0b6e3a; font-style: italic; }
   .note { margin-top: 22px; background: #fff8e6; border: 1px solid #f3dca5; border-left: 4px solid var(--warn);
           border-radius: 10px; padding: 14px 18px; font-size: .95rem; }
 
@@ -81,10 +94,10 @@
       <span>Curso de Planilhas</span>
     </div>
     <h1>Material das aulas de Planilhas</h1>
-    <p>Baixe a planilha da aula, abra no Google Planilhas e faça os exercícios. A própria planilha confere suas respostas na hora.</p>
+    <p>Baixe a planilha da aula e pratique no Excel ou no Google Planilhas. A própria planilha confere suas respostas na hora.</p>
     <div class="pills">
       <span class="pill">✅ Correção automática</span>
-      <span class="pill">📊 Google Planilhas</span>
+      <span class="pill">📊 Excel ou Google Planilhas</span>
       <span class="pill">🎯 Placar de progresso</span>
     </div>
   </div>
@@ -102,8 +115,8 @@
           <li>Dividir texto e transpor</li>
           <li>Classificar, filtrar e listas suspensas</li>
         </ul>
-        <div class="meta">34 exercícios · arquivo .xlsx</div>
-        <a class="btn" href="arquivos/Excel1_Aluno.xlsx" download>
+        <div class="meta">34 exercícios · arquivo .xlsx · abre no Excel e no Google Planilhas</div>
+        <a class="btn" href="arquivos/Excel1_Aluno.xlsx" download="Planilhas_Aula1.xlsx">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
           Baixar Aula 1
         </a>
@@ -117,8 +130,8 @@
           <li>PROCV e PROCX</li>
           <li>Gráficos e tabela dinâmica</li>
         </ul>
-        <div class="meta">32 exercícios · arquivo .xlsx</div>
-        <a class="btn" href="arquivos/Excel2_Aluno.xlsx" download>
+        <div class="meta">32 exercícios · arquivo .xlsx · abre no Excel e no Google Planilhas</div>
+        <a class="btn" href="arquivos/Excel2_Aluno.xlsx" download="Planilhas_Aula2.xlsx">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
           Baixar Aula 2
         </a>
@@ -126,35 +139,64 @@
     </div>
 
     <section>
-      <h2 class="t">Como abrir no Google Planilhas</h2>
-      <p class="lead">Faça isso uma vez por aula, logo depois de baixar o arquivo.</p>
-      <ol class="steps">
-        <li>Entre em <a href="https://sheets.google.com" target="_blank" rel="noopener">sheets.google.com</a> com a sua conta Google e crie uma <strong>planilha em branco</strong>.</li>
-        <li>Vá em <strong>Arquivo › Importar › Fazer upload</strong> e escolha o arquivo que você baixou.</li>
-        <li>Em "Local de importação", escolha <strong>Substituir planilha</strong> e clique em <strong>Importar dados</strong>.</li>
-        <li>Em <strong>Arquivo › Configurações</strong>, defina <strong>Localidade: Brasil</strong>. Assim as funções aparecem em português (SOMA, SE, PROCV) e o separador é o ponto e vírgula ( ; ).</li>
-        <li>Renomeie a planilha com o seu nome, por exemplo <em>Aula 1 · Maria Souza</em>.</li>
-      </ol>
-      <p class="alt">Outro caminho: envie o arquivo para o Google Drive, abra com o Google Planilhas e use <strong>Arquivo › Salvar como Planilhas Google</strong>. Trabalhe na versão convertida, não no .xlsx.</p>
+      <h2 class="t">Escolha onde praticar</h2>
+      <p class="lead">A mesma planilha funciona nos dois programas. Faça este passo a passo uma vez por aula, logo depois de baixar o arquivo.</p>
+      <div class="two">
+        <div class="panel">
+          <h3><span class="badge xl">Excel</span> Microsoft Excel</h3>
+          <p class="sub">Excel 2016 ou mais novo. O ideal é o Microsoft 365, que tem todas as funções da aula 2 (como PROCX).</p>
+          <ol class="steps">
+            <li>Baixe o arquivo da aula e abra com um clique duplo.</li>
+            <li>Se aparecer a faixa amarela <strong>Modo de Exibição Protegido</strong>, clique em <strong>Habilitar Edição</strong>. Sem isso, a planilha não deixa digitar.</li>
+            <li>Vá em <strong>Arquivo › Salvar como</strong> e salve com o seu nome, por exemplo <em>Aula 1 · Maria Souza</em>.</li>
+            <li>Comece pela aba <strong>Início</strong> e escreva o seu nome na célula amarela.</li>
+          </ol>
+          <p class="alt">Sem Excel instalado? Use o <strong>Excel na Web</strong>, que é gratuito: entre em <a href="https://www.office.com" target="_blank" rel="noopener">office.com</a> com uma conta Microsoft, envie o arquivo para o OneDrive e abra por lá.</p>
+        </div>
+        <div class="panel">
+          <h3><span class="badge gs">Sheets</span> Google Planilhas</h3>
+          <p class="sub">Funciona no navegador, com uma conta Google. Não precisa instalar nada.</p>
+          <ol class="steps">
+            <li>Entre em <a href="https://sheets.google.com" target="_blank" rel="noopener">sheets.google.com</a> e crie uma <strong>planilha em branco</strong>.</li>
+            <li>Vá em <strong>Arquivo › Importar › Fazer upload</strong> e escolha o arquivo que você baixou.</li>
+            <li>Em "Local de importação", escolha <strong>Substituir planilha</strong> e clique em <strong>Importar dados</strong>.</li>
+            <li>Em <strong>Arquivo › Configurações</strong>, defina <strong>Localidade: Brasil</strong>. Assim as funções aparecem em português (SOMA, SE, PROCV) e o separador é o ponto e vírgula ( ; ).</li>
+            <li>Renomeie a planilha com o seu nome, por exemplo <em>Aula 1 · Maria Souza</em>.</li>
+          </ol>
+          <p class="alt">Outro caminho: envie o arquivo para o Google Drive, abra com o Google Planilhas e use <strong>Arquivo › Salvar como Planilhas Google</strong>. Trabalhe na versão convertida, não no .xlsx.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="t">Excel e Google Planilhas: o que muda</h2>
+      <p class="lead">As explicações das planilhas seguem o Excel. Quando o Google Planilhas é diferente, a linha começa com <span class="green">No Sheets:</span> em texto verde.</p>
+      <ul class="diff">
+        <li><b>Fórmulas</b>As fórmulas são iguais nos dois: =SOMA, =SE, =PROCV, =SOMASES, sempre com ponto e vírgula ( ; ).</li>
+        <li><b>Menus</b>Os caminhos mudam de nome. Exemplo: <em>Dados › Filtro</em> no Excel é <em>Dados › Criar um filtro</em> no Sheets.</li>
+        <li><b>Atalhos só do Excel</b>Alt+= (AutoSoma), Ctrl+T (tabela) e Ctrl+E (Preenchimento Relâmpago). No Sheets, o equivalente está no menu.</li>
+        <li><b>Minigráficos</b>No Excel: <em>Inserir › Minigráficos</em>. No Sheets: a função <em>=SPARKLINE</em>.</li>
+      </ul>
     </section>
 
     <section>
       <h2 class="t">Como fazer os exercícios</h2>
-      <p class="lead">Cada aba é um tema. Na coluna A ficam a explicação e os enunciados.</p>
+      <p class="lead">Cada aba é um tema, organizado lado a lado: na coluna A fica a explicação, na coluna B o exercício e, à direita, os dados.</p>
       <div class="legend">
         <div class="lg"><b><span class="sw" style="background:#FFF2CC;border:2px solid #BF8F00"></span>Célula amarela</b>É onde você responde.</div>
         <div class="lg"><b><span class="sw" style="background:#F2F2F2;border:1px solid #BFBFBF"></span>Célula cinza</b>São os dados do exercício. Não altere.</div>
         <div class="lg"><b>⏳ ✅ ❌ ⚠</b>Pendente, correto, errado (com dica) ou faltou usar fórmula.</div>
         <div class="lg"><b>🎯 Aba Progresso</b>Mostra o seu placar geral da aula.</div>
+        <div class="lg"><b><span class="green">No Sheets:</span></b>Instrução para quem está usando o Google Planilhas.</div>
       </div>
-      <div class="note"><strong>Digite as fórmulas</strong> em vez de copiar do texto da explicação, porque a fórmula copiada dá erro. Se uma fórmula que você digitou der erro, confira se a localidade está como Brasil e se você usou ponto e vírgula ( ; ) entre os argumentos.</div>
+      <div class="note"><strong>Digite as fórmulas</strong> em vez de copiar do texto da explicação, porque a fórmula copiada dá erro. Se uma fórmula que você digitou der erro, confira se usou ponto e vírgula ( ; ) entre os argumentos. No Google Planilhas, confira também se a localidade está como Brasil.</div>
     </section>
   </div>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>Material de apoio das aulas de Planilhas.</span>
+    <span>Material de apoio do Curso de Planilhas.</span>
     <span>Dúvidas? Fale com o seu instrutor.</span>
   </div>
 </footer>

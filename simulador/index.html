@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de Planilhas · WBarreto</title>
+<meta name="description" content="Simulador de planilhas no navegador, no padrão do Excel para a Web, com correção automática dos exercícios.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <a class="brand" href="../" title="Voltar para o site do curso"><img src="../img/logo-wbarreto-compacto-branco.svg" alt="WBarreto" height="26"></a>
+    <span class="sep"></span>
+    <span class="appname">Simulador de Planilhas</span>
+    <span class="docname" id="docname">Carregando…</span>
+    <span class="savestate" id="savestate" title="Seu trabalho fica salvo neste navegador">●&nbsp;Salvo neste navegador</span>
+    <span class="grow"></span>
+    <nav class="aulas"><a href="?aula=1" id="lnk1">Aula 1</a><a href="?aula=2" id="lnk2">Aula 2</a></nav>
+    <a class="topbtn" href="../" title="Voltar para o site">Site do curso</a>
+  </header>
+  <div class="ribbon">
+    <div class="rtabs" id="rtabs" role="tablist"></div>
+    <div class="rbody" id="rbody"></div>
+  </div>
+  <div class="fbar-row">
+    <input id="namebox" aria-label="Caixa de Nome" spellcheck="false" autocomplete="off">
+    <div class="fxbtns">
+      <button id="fx-cancel" title="Cancelar" hidden>✕</button>
+      <button id="fx-ok" title="Inserir" hidden>✓</button>
+      <button id="fx-fn" title="Inserir Função" onclick="S.cmd('insertFn')"><i>fx</i></button>
+    </div>
+    <input id="fbar" aria-label="Barra de Fórmulas" spellcheck="false" autocomplete="off">
+  </div>
+  <div class="main">
+    <div id="scroller" tabindex="-1">
+      <div id="gridwrap">
+        <table id="grid"></table>
+        <div id="charts"></div>
+        <div id="selbox"></div>
+        <div id="copybox"></div>
+        <div id="pointbox"></div>
+        <div id="fillbox"></div>
+        <div id="fillh" title="Alça de preenchimento: arraste para copiar ou continuar uma série"></div>
+        <button id="dvbtn" tabindex="-1" title="Escolher na lista">▾</button>
+        <textarea id="editor" spellcheck="false" autocomplete="off"></textarea>
+      </div>
+    </div>
+    <aside id="pane" class="pane" hidden></aside>
+  </div>
+  <div class="sheetbar">
+    <button id="tab-prev" title="Abas anteriores">‹</button>
+    <button id="tab-next" title="Próximas abas">›</button>
+    <button id="tab-add" title="Nova planilha">+</button>
+    <div id="tabs" class="tabs"></div>
+  </div>
+  <footer class="status">
+    <span id="mode">Pronto</span>
+    <span id="stats" class="stats"></span>
+    <span class="zoom"><button onclick="S.cmd('zoom',-0.1)" title="Reduzir">−</button><span id="zoomv">100%</span><button onclick="S.cmd('zoom',0.1)" title="Ampliar">+</button></span>
+  </footer>
+</div>
+<textarea id="kb" aria-label="Entrada da planilha" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+<span id="measure"></span>
+<div id="ac" class="ac"></div>
+<div id="fhint" class="fhint"></div>
+<div id="toast" role="status"></div>
+<div id="loading">Carregando a planilha…</div>
+<noscript><p style="padding:20px">O simulador precisa de JavaScript ativado.</p></noscript>
+
+<script src="vendor/hyperformula.full.min.js"></script>
+<script src="vendor/hf-ptPT.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/core.js"></script>
+<script src="js/funcs.js"></script>
+<script src="js/input.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/features.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

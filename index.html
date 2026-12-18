@@ -2,9 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aulas de Planilhas · Material do aluno</title>
-<meta name="description" content="Curso de Planilhas: baixe as planilhas das aulas e pratique no Excel ou no Google Planilhas, com correção automática.">
+<title>Curso de Planilhas · WBarreto</title>
+<meta name="description" content="Curso de Planilhas: pratique no simulador online, no padrão do Excel para a Web, com correção automática. Também funciona no Excel e no Google Planilhas.">
 <style>
   :root {
     --ink: #0f172a; --muted: #5b6474; --line: #e3e7ee; --bg: #f4f6fa;
@@ -22,7 +23,7 @@
                 color: #fff; padding: 28px 20px 88px; }
   .wrap { max-width: 960px; margin: 0 auto; }
   .brand { display: flex; align-items: center; gap: 16px; }
-  .brand img { height: 56px; width: auto; display: block; }
+  .brand img { height: 50px; width: auto; display: block; }
   .brand span { border-left: 1px solid rgba(255,255,255,.25); padding-left: 16px; font-size: .9rem;
                 color: rgba(255,255,255,.75); letter-spacing: .02em; }
   .hero h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.15; margin: 48px 0 12px; letter-spacing: -.01em; }
@@ -84,6 +85,21 @@
 
   footer { border-top: 1px solid var(--line); padding: 24px 20px; color: var(--muted); font-size: .85rem; background: #fff; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+  a.btn.sec { background: transparent; color: var(--accent); border: 1px solid #cfdcf3; padding: 9px 14px; font-weight: 600; font-size: .9rem; margin-top: 10px; }
+  a.btn.sec:hover { background: #eef4fe; transform: none; }
+  .small { font-size: .85rem; color: var(--muted); margin-top: 8px; text-align: center; }
+  .feat { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .feat div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; font-size: .95rem; }
+  .feat b { display: block; margin-bottom: 4px; }
+  details.alt-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 4px 20px; }
+  details.alt-box[open] { padding-bottom: 20px; }
+  details.alt-box summary { cursor: pointer; font-weight: 600; padding: 14px 0; list-style: none; }
+  details.alt-box summary::-webkit-details-marker { display: none; }
+  details.alt-box summary::before { content: "▸ "; color: var(--accent); }
+  details.alt-box[open] summary::before { content: "▾ "; }
+  .shot { margin-top: 22px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(15,23,42,.08); }
+  .shot img { display: block; width: 100%; height: auto; }
 </style>
 </head>
 <body>
@@ -91,13 +107,15 @@
 <header class="hero">
   <div class="wrap">
     <div class="brand">
+      <img src="img/logo-wbarreto-branco.svg" alt="WBarreto">
       <span>Curso de Planilhas</span>
     </div>
-    <h1>Material das aulas de Planilhas</h1>
-    <p>Baixe a planilha da aula e pratique no Excel ou no Google Planilhas. A própria planilha confere suas respostas na hora.</p>
+    <h1>Pratique planilhas direto no navegador</h1>
+    <p>Abra a aula no simulador, que funciona como o Excel para a Web, e faça os exercícios. A própria planilha confere suas respostas na hora. Não precisa instalar nada nem criar conta.</p>
     <div class="pills">
       <span class="pill">✅ Correção automática</span>
-      <span class="pill">📊 Excel ou Google Planilhas</span>
+      <span class="pill">🖥️ Padrão Excel para a Web</span>
+      <span class="pill">💾 Salva no seu navegador</span>
       <span class="pill">🎯 Placar de progresso</span>
     </div>
   </div>
@@ -115,11 +133,9 @@
           <li>Dividir texto e transpor</li>
           <li>Classificar, filtrar e listas suspensas</li>
         </ul>
-        <div class="meta">34 exercícios · arquivo .xlsx · abre no Excel e no Google Planilhas</div>
-        <a class="btn" href="arquivos/Excel1_Aluno.xlsx" download="Planilhas_Aula1.xlsx">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-          Baixar Aula 1
-        </a>
+        <div class="meta">34 exercícios com correção automática</div>
+        <a class="btn" href="simulador/?aula=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg> Abrir a Aula 1 no simulador</a>
+        <a class="btn sec" href="arquivos/Excel1_Aluno.xlsx" download="Planilhas_Aula1.xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Baixar .xlsx (reserva)</a>
       </article>
       <article class="card">
         <span class="tag">Aula 2</span>
@@ -130,18 +146,54 @@
           <li>PROCV e PROCX</li>
           <li>Gráficos e tabela dinâmica</li>
         </ul>
-        <div class="meta">32 exercícios · arquivo .xlsx · abre no Excel e no Google Planilhas</div>
-        <a class="btn" href="arquivos/Excel2_Aluno.xlsx" download="Planilhas_Aula2.xlsx">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-          Baixar Aula 2
-        </a>
+        <div class="meta">32 exercícios com correção automática</div>
+        <a class="btn" href="simulador/?aula=2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg> Abrir a Aula 2 no simulador</a>
+        <a class="btn sec" href="arquivos/Excel2_Aluno.xlsx" download="Planilhas_Aula2.xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Baixar .xlsx (reserva)</a>
       </article>
     </div>
 
     <section>
-      <h2 class="t">Escolha onde praticar</h2>
-      <p class="lead">A mesma planilha funciona nos dois programas. Faça este passo a passo uma vez por aula, logo depois de baixar o arquivo.</p>
-      <div class="two">
+      <h2 class="t">Como funciona o simulador</h2>
+      <p class="lead">A tela imita o Excel para a Web: faixa de opções com Página Inicial, Inserir, Fórmulas e Dados, barra de fórmulas e abas embaixo. Os caminhos das explicações (por exemplo, <em>Dados › Classificar</em>) funcionam do mesmo jeito.</p>
+      <div class="feat">
+        <div><b>Funções em português</b>SOMA, SE, PROCV, PROCX, CONT.SE, SOMASES… sempre com ponto e vírgula ( ; ) entre os argumentos.</div>
+        <div><b>Seu trabalho fica salvo</b>No próprio navegador, neste computador. Em outro computador ou numa janela anônima, você começa do zero.</div>
+        <div><b>Recursos das aulas</b>Alça de preenchimento, Colar Especial, Classificar, Filtro, Validação de Dados, Texto para Colunas, Preenchimento Relâmpago, Tabela, Formatação Condicional, Gráficos, Minigráficos e Tabela Dinâmica.</div>
+        <div><b>Atalhos</b>Ctrl+D, Ctrl+R, Ctrl+E, Alt+= e F4 funcionam. Para criar tabela use <strong>Ctrl+L</strong>: no navegador, Ctrl+T abre uma nova aba.</div>
+      </div>
+      <div class="note"><strong>Use um computador</strong> com mouse e teclado. No celular dá para consultar e fazer exercícios simples, mas a tela é pequena para uma planilha.</div>
+    </section>
+
+    <section>
+      <h2 class="t">Como fazer os exercícios</h2>
+      <p class="lead">Cada aba é um tema, organizado lado a lado: na coluna A fica a explicação, na coluna B o exercício e, à direita, os dados.</p>
+      <div class="legend">
+        <div class="lg"><b><span class="sw" style="background:#FFF2CC;border:2px solid #BF8F00"></span>Célula amarela</b>É onde você responde.</div>
+        <div class="lg"><b><span class="sw" style="background:#F2F2F2;border:1px solid #BFBFBF"></span>Célula cinza</b>São os dados do exercício. Não altere.</div>
+        <div class="lg"><b>⏳ ✅ ❌ ⚠</b>Pendente, correto, errado (com dica) ou faltou usar fórmula.</div>
+        <div class="lg"><b>🎯 Aba Progresso</b>Mostra o seu placar geral da aula.</div>
+        <div class="lg"><b><span class="green">No Sheets:</span></b>Mostra como fazer o mesmo no Google Planilhas.</div>
+      </div>
+      <div class="note"><strong>Digite as fórmulas</strong> em vez de copiar do texto da explicação, porque a fórmula copiada dá erro. Se aparecer o aviso <em>Há um problema com esta fórmula</em>, confira se usou ponto e vírgula ( ; ) entre os argumentos.</div>
+    </section>
+
+    <section>
+      <h2 class="t">Excel e Google Planilhas: o que muda</h2>
+      <p class="lead">As explicações seguem o Excel, que é o padrão do simulador. Quando o Google Planilhas é diferente, a linha começa com <span class="green">No Sheets:</span> em texto verde.</p>
+      <ul class="diff">
+        <li><b>Fórmulas</b>As fórmulas são iguais nos dois: =SOMA, =SE, =PROCV, =SOMASES, sempre com ponto e vírgula ( ; ).</li>
+        <li><b>Menus</b>Os caminhos mudam de nome. Exemplo: <em>Dados › Filtro</em> no Excel é <em>Dados › Criar um filtro</em> no Sheets.</li>
+        <li><b>Atalhos só do Excel</b>Alt+= (AutoSoma), Ctrl+T ou Ctrl+L (tabela) e Ctrl+E (Preenchimento Relâmpago). No Sheets, o equivalente está no menu.</li>
+        <li><b>Minigráficos</b>No Excel: <em>Inserir › Minigráficos</em>. No Sheets: a função <em>=SPARKLINE</em>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="t">Plano B: usar o arquivo no Excel ou no Google Planilhas</h2>
+      <p class="lead">Se o simulador não abrir, ou se o instrutor pedir, baixe o arquivo .xlsx da aula (botão <em>Baixar .xlsx</em> acima) e siga um destes caminhos.</p>
+      <details class="alt-box">
+        <summary>Passo a passo para abrir o arquivo no Excel ou no Google Planilhas</summary>
+        <div class="two">
         <div class="panel">
           <h3><span class="badge xl">Excel</span> Microsoft Excel</h3>
           <p class="sub">Excel 2016 ou mais novo. O ideal é o Microsoft 365, que tem todas as funções da aula 2 (como PROCX).</p>
@@ -166,37 +218,14 @@
           <p class="alt">Outro caminho: envie o arquivo para o Google Drive, abra com o Google Planilhas e use <strong>Arquivo › Salvar como Planilhas Google</strong>. Trabalhe na versão convertida, não no .xlsx.</p>
         </div>
       </div>
-    </section>
-
-    <section>
-      <h2 class="t">Excel e Google Planilhas: o que muda</h2>
-      <p class="lead">As explicações das planilhas seguem o Excel. Quando o Google Planilhas é diferente, a linha começa com <span class="green">No Sheets:</span> em texto verde.</p>
-      <ul class="diff">
-        <li><b>Fórmulas</b>As fórmulas são iguais nos dois: =SOMA, =SE, =PROCV, =SOMASES, sempre com ponto e vírgula ( ; ).</li>
-        <li><b>Menus</b>Os caminhos mudam de nome. Exemplo: <em>Dados › Filtro</em> no Excel é <em>Dados › Criar um filtro</em> no Sheets.</li>
-        <li><b>Atalhos só do Excel</b>Alt+= (AutoSoma), Ctrl+T (tabela) e Ctrl+E (Preenchimento Relâmpago). No Sheets, o equivalente está no menu.</li>
-        <li><b>Minigráficos</b>No Excel: <em>Inserir › Minigráficos</em>. No Sheets: a função <em>=SPARKLINE</em>.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2 class="t">Como fazer os exercícios</h2>
-      <p class="lead">Cada aba é um tema, organizado lado a lado: na coluna A fica a explicação, na coluna B o exercício e, à direita, os dados.</p>
-      <div class="legend">
-        <div class="lg"><b><span class="sw" style="background:#FFF2CC;border:2px solid #BF8F00"></span>Célula amarela</b>É onde você responde.</div>
-        <div class="lg"><b><span class="sw" style="background:#F2F2F2;border:1px solid #BFBFBF"></span>Célula cinza</b>São os dados do exercício. Não altere.</div>
-        <div class="lg"><b>⏳ ✅ ❌ ⚠</b>Pendente, correto, errado (com dica) ou faltou usar fórmula.</div>
-        <div class="lg"><b>🎯 Aba Progresso</b>Mostra o seu placar geral da aula.</div>
-        <div class="lg"><b><span class="green">No Sheets:</span></b>Instrução para quem está usando o Google Planilhas.</div>
-      </div>
-      <div class="note"><strong>Digite as fórmulas</strong> em vez de copiar do texto da explicação, porque a fórmula copiada dá erro. Se uma fórmula que você digitou der erro, confira se usou ponto e vírgula ( ; ) entre os argumentos. No Google Planilhas, confira também se a localidade está como Brasil.</div>
+      </details>
     </section>
   </div>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>Material de apoio do Curso de Planilhas.</span>
+    <span>WBarreto · Curso de Planilhas</span>
     <span>Dúvidas? Fale com o seu instrutor.</span>
   </div>
 </footer>

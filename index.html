@@ -26,6 +26,8 @@
   .brand img { height: 50px; width: auto; display: block; }
   .brand span { border-left: 1px solid rgba(255,255,255,.25); padding-left: 16px; font-size: .9rem;
                 color: rgba(255,255,255,.75); letter-spacing: .02em; }
+  .hero .home { display: inline-block; margin: 18px 0 0; color: rgba(255,255,255,.75); font-size: .9rem; text-decoration: none; }
+  .hero .home:hover { color: #fff; text-decoration: underline; }
   .hero h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.15; margin: 48px 0 12px; letter-spacing: -.01em; }
   .hero p { max-width: 620px; margin: 0; color: rgba(255,255,255,.82); font-size: 1.08rem; }
   .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
@@ -84,6 +86,7 @@
           border-radius: 10px; padding: 14px 18px; font-size: .95rem; }
 
   footer { border-top: 1px solid var(--line); padding: 24px 20px; color: var(--muted); font-size: .85rem; background: #fff; }
+  footer a { color: var(--brand, #1d6fe0); }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 
   a.btn.sec { background: transparent; color: var(--accent); border: 1px solid #cfdcf3; padding: 9px 14px; font-weight: 600; font-size: .9rem; margin-top: 10px; }
@@ -106,6 +109,7 @@
 
 <header class="hero">
   <div class="wrap">
+    <a class="home" href="https://professor-wagner-barreto.github.io/">← Página inicial</a>
     <div class="brand">
       <img src="img/logo-wbarreto-branco.svg" alt="WBarreto">
       <span>Curso de Planilhas</span>
@@ -227,6 +231,7 @@
   <div class="wrap">
     <span>WBarreto · Curso de Planilhas</span>
     <span>Dúvidas? Fale com o seu instrutor.</span>
+    <a href="https://professor-wagner-barreto.github.io/">← Página inicial</a>
   </div>
 </footer>
 

@@ -15,13 +15,13 @@ button { font-family: inherit; }
 .top .brand { display: flex; align-items: center; }
 .top .brand img { display: block; height: 26px; width: auto; }
 .top .sep { width: 1px; height: 20px; background: rgba(255,255,255,.35); }
-.top .appname { font-weight: 600; font-size: 14px; }
+.top .appname { font-weight: 600; font-size: 14px; white-space: nowrap; }
 .top .docname { font-size: 13px; opacity: .92; padding: 3px 8px; border-radius: 4px; background: rgba(255,255,255,.12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32vw; }
 .top .savestate { font-size: 12px; opacity: .8; white-space: nowrap; }
 .top .savestate.fail { color: #ffd6d6; opacity: 1; }
 .top .grow { flex: 1; }
 .top .aulas { display: flex; gap: 2px; background: rgba(0,0,0,.15); border-radius: 6px; padding: 2px; }
-.top .aulas a { color: #fff; text-decoration: none; font-size: 12.5px; padding: 4px 12px; border-radius: 4px; opacity: .85; }
+.top .aulas a { white-space: nowrap; color: #fff; text-decoration: none; font-size: 12.5px; padding: 4px 12px; border-radius: 4px; opacity: .85; }
 .top .aulas a.on { background: #fff; color: var(--green-top); opacity: 1; font-weight: 600; }
 .top .topbtn { color: #fff; text-decoration: none; font-size: 12.5px; border: 1px solid rgba(255,255,255,.45); padding: 4px 10px; border-radius: 4px; white-space: nowrap; }
 .top .topbtn:hover { background: rgba(255,255,255,.12); }
@@ -227,6 +227,9 @@ button { font-family: inherit; }
 label.dis { color: #999; }
 
 /* ---------- telas pequenas ---------- */
+@media (max-width: 980px) {
+  .top .appname, .top .savestate, .top .sep { display: none; }
+}
 @media (max-width: 760px) {
   .top .appname, .top .savestate, .top .sep { display: none; }
   .top .docname { max-width: 40vw; }

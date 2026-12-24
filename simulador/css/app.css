@@ -237,3 +237,13 @@ label.dis { color: #999; }
   .rb.big { height: 62px; }
   .pane { position: absolute; right: 0; top: 0; bottom: 0; z-index: 20; box-shadow: -4px 0 12px rgba(0,0,0,.12); }
 }
+
+/* células mescladas: a primeira célula desenha o bloco por cima das demais */
+#grid td.mg { overflow: visible; z-index: 2; padding: 0; }
+#grid td.mg .mgb { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; padding: 0 3px; border-right: 1px solid #e1e1e1; border-bottom: 1px solid #e1e1e1; pointer-events: none; }
+#grid td.mg.insel .mgb { background-image: linear-gradient(rgba(16,124,65,.10), rgba(16,124,65,.10)); }
+
+/* contato do professor no rodapé */
+.status .contato { margin-left: 18px; white-space: nowrap; }
+.status .contato a { color: inherit; }
+@media (max-width: 760px) { .status .contato { margin-left: 8px; overflow: hidden; text-overflow: ellipsis; } }

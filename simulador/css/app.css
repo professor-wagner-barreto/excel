@@ -182,6 +182,7 @@ button { font-family: inherit; }
 #toast.show, #acerto.show { opacity: 1; transform: translate(-50%, 0); }
 #toast.show + #acerto { bottom: 122px; }
 /* aba Progresso: a linha leva ao exercício */
+#recomeco { position: absolute; display: none; align-items: center; gap: 12px; z-index: 3; white-space: nowrap; font-size: 12px; color: var(--muted); }
 #grid tr.ir td:nth-child(-n+6) { cursor: pointer; }
 #grid tr.ir:has(td:nth-child(-n+6):hover) td:nth-child(-n+6) { background-color: #e8f3ec !important; }
 #kb { position: fixed; left: -1000px; top: 0; width: 40px; height: 20px; opacity: 0; }

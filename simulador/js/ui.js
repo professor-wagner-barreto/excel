@@ -124,6 +124,7 @@
       btn.className = 'btn' + (b.primary ? ' pri' : '');
       btn.textContent = b.label;
       if (b.left) btn.style.marginRight = 'auto';
+      if (b.focus) btn.dataset.focus = '1';
       btn.onclick = () => { const keep = b.onClick ? b.onClick(dlg, close) : undefined; if (keep !== false) close(); };
       f.appendChild(btn);
     }
@@ -145,7 +146,7 @@
       addEventListener('mousemove', mv); addEventListener('mouseup', up);
     });
     if (onOpen) onOpen(dlg, close);
-    const first = dlg.querySelector('input:not([type=checkbox]):not([type=radio]),select,textarea') || dlg.querySelector('.btn.pri');
+    const first = dlg.querySelector('[data-focus]') || dlg.querySelector('input:not([type=checkbox]):not([type=radio]),select,textarea') || dlg.querySelector('.btn.pri');
     if (first) setTimeout(() => { first.focus(); if (first.select) first.select(); }, 0);
     return { dlg, close };
   };
@@ -549,9 +550,17 @@
     S.on('selection', () => { clearTimeout(S._rr); S._rr = setTimeout(() => { const ctx = !!SEL_TABLE(); if (ctx !== S._lastCtx || S.activeTab === 'inicio' || S.activeTab === 'tabela') { S._lastCtx = ctx; S.renderRibbon(); } }, 60); });
   };
 
+  S.recomecarAula = () => {
+    const outra = S.aula === '1' ? '2' : '1';
+    S.dialog({
+      title: `Recomeçar a Aula ${S.aula}?`,
+      body: `<div class="alert">Tudo o que você fez na <b>Aula ${S.aula}</b> será apagado deste navegador: respostas, progresso e nome.<br><br><b>Não dá para desfazer.</b> A Aula ${outra} não muda.</div>`,
+      buttons: [{ label: 'Apagar e recomeçar', primary: true, onClick: () => { S.resetAll(); S.toast(`A Aula ${S.aula} voltou ao início.`); } }, { label: 'Cancelar', focus: true }], // foco em Cancelar: um Enter sem querer não apaga nada
+    });
+  };
   S.fileMenu = (anchor) => {
     S.menu(anchor, [
-      { label: 'Recomeçar esta aula do zero', icon: 'reset', onClick: () => S.confirm('Apagar tudo o que você fez nesta aula e voltar à planilha original?\n\nIsso não pode ser desfeito.', 'Recomeçar', () => { S.resetAll(); S.toast('A aula voltou ao início.'); }, 'Apagar e recomeçar') },
+      { label: 'Recomeçar esta aula do zero', icon: 'reset', onClick: S.recomecarAula },
       '-',
       { label: S.aula === '1' ? 'Ir para a Aula 2' : 'Ir para a Aula 1', onClick: () => { location.href = `?aula=${S.aula === '1' ? '2' : '1'}`; } },
       { label: 'Voltar para o site do curso', icon: 'home', onClick: () => { location.href = '../'; } },

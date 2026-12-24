@@ -232,7 +232,19 @@
     } catch (e) { S.emit('savefail'); }
   };
   S.readSaved = () => { try { return JSON.parse(localStorage.getItem(S.storeKey()) || 'null'); } catch (e) { return null; } };
-  S.resetAll = () => { localStorage.removeItem(S.storeKey()); S.fresh(); S.sel = { r: 0, c: 0, rng: { r1: 0, c1: 0, r2: 0, c2: 0 } }; S.changed(true); };
+  S.resetAll = () => {
+    if (S.edit) S.cancelEdit();
+    localStorage.removeItem(S.storeKey());
+    S.fresh();
+    S.sel = { r: 0, c: 0, rng: { r1: 0, c1: 0, r2: 0, c2: 0 } };
+    S.nrows0 = 0; S.selectedChart = null; S.clip = null;
+    S.changed(true);
+    const sc = document.getElementById('scroller');
+    sc.scrollTop = 0; sc.scrollLeft = 0;
+    S.updateBar(); S.renderRibbon();
+    S.save();
+    S.emit('sheet'); // fecha o painel da tabela dinâmica
+  };
 
   // ---------- definir conteúdo ----------
   S.setCell = (r, c, v, i = S.cur) => { S.hf.setCellContents(S.at(r, c, i), [[v === '' ? null : v]]); };

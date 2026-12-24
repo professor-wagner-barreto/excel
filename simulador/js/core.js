@@ -147,7 +147,8 @@
     const resp = await fetch(`dados/aula${aula}.json`, { cache: 'no-cache' });
     const data = await resp.json();
     S.data = data;
-    S.ver = data.title + '|' + data.sheets.reduce((a, s) => a + Object.keys(s.cells).length, 0);
+    // muda quando qualquer célula do material muda: um trabalho salvo sobre dados antigos não serve para a correção nova
+    S.ver = data.title + '|' + [...JSON.stringify(data.sheets.map((s) => s.cells))].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) | 0, 7);
     const saved = S.readSaved();
     if (saved && saved.ver === S.ver) {
       S.restore(saved.snap);

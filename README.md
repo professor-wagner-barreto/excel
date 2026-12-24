@@ -14,4 +14,4 @@ Este repositório é público e contém só a versão do aluno. Versão do profe
 
 ## Licenças
 
-O código do simulador usa o HyperFormula sob a licença GPLv3 (chave `gpl-v3`), por isso o simulador também é distribuído sob a GPLv3. Veja `simulador/vendor/LICENSES.md`.
+O código do simulador usa o HyperFormula sob a licença GPLv3 (chave `gpl-v3`), por isso o simulador também é distribuído sob a GPLv3. O texto completo está em `simulador/LICENSE`; os avisos e o código-fonte das bibliotecas, em `simulador/vendor/LICENSES.md`.

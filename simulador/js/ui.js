@@ -557,7 +557,7 @@
       { label: S.aula === '1' ? 'Ir para a Aula 2' : 'Ir para a Aula 1', onClick: () => { location.href = `?aula=${S.aula === '1' ? '2' : '1'}`; } },
       { label: 'Voltar para o site do curso', icon: 'home', onClick: () => { location.href = '../'; } },
       '-',
-      { label: 'Sobre o simulador', onClick: () => S.alert('Simulador de Planilhas · WBarreto\n\nImita o Excel para a Web, com funções em português e separador ; (ponto e vírgula).\nSeu trabalho fica salvo neste navegador, neste computador. Em outro computador ou em janela anônima, você começa do zero.\n\nMotor de fórmulas: HyperFormula (GPLv3). Gráficos: Chart.js (MIT).', 'Sobre') },
+      { label: 'Sobre o simulador', onClick: () => S.alert('Simulador de Planilhas · WBarreto\n\nImita o Excel para a Web, com funções em português e separador ; (ponto e vírgula).\nSeu trabalho fica salvo neste navegador, neste computador. Em outro computador ou em janela anônima, você começa do zero.\n\nProjeto independente, sem vínculo com a Microsoft. Excel é marca da Microsoft.\n\nSoftware livre sob a licença GPLv3, sem garantia. Motor de fórmulas: HyperFormula 3.5.0 (GPLv3). Gráficos: Chart.js (MIT).\nLicenças e código-fonte: github.com/professor-wagner-barreto/excel', 'Sobre') },
     ]);
   };
 

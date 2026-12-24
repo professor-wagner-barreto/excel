@@ -379,7 +379,7 @@
         <fieldset><legend>Critério de validação</legend>
         <label>Permitir:<select id="dv-t"><option value="any">Qualquer valor</option><option value="list" ${cur ? 'selected' : ''}>Lista</option></select></label>
         <div id="dv-l"><label class="chk"><input type="checkbox" checked disabled> Ignorar em branco</label><label class="chk"><input type="checkbox" checked disabled> Menu suspenso na célula</label>
-        <label>Fonte:<input id="dv-src" value="${esc(fonte)}" placeholder="Hortifrúti;Carne;Confeitaria  ou  =$F$20:$F$24"></label></div></fieldset>
+        <label>Fonte:<input id="dv-src" value="${esc(fonte)}" placeholder="Papelaria;Informática;Limpeza  ou  =$F$20:$F$24"></label></div></fieldset>
         <p class="muted">Itens digitados: separe com ponto e vírgula ( ; ). Lista de um intervalo: comece com = (ex.: =$F$20:$F$24).</p>`,
       onOpen: (d) => {
         const t = d.querySelector('#dv-t');

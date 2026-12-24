@@ -93,7 +93,7 @@
     const m = {
       name: s.name, state: s.state || 'visible', grid: s.grid !== false,
       frz: { r: 0, c: 0 }, colW: {}, rowH: {}, st: {}, dv: [], cf: [], hidden: [],
-      filter: null, tables: [], charts: [], sparks: [], pivot: null,
+      filter: null, tables: [], charts: [], sparks: [], pivot: null, merges: [],
     };
     if (s.freeze) { const p = S.parseRef(s.freeze); if (p) m.frz = { r: p.r, c: p.c }; }
     for (const [k, w] of Object.entries(s.cols || {})) {
@@ -123,6 +123,7 @@
       if (mm && g) m.cf.push({ type: 'status', rng: g, ch: mm[2], bg: cf.bg });
     }
     for (const r of s.hiddenRows || []) m.hidden.push(r - 1);
+    for (const a of s.merges || []) { const g = S.parseRange(a); if (g) m.merges.push(g); }
     return { meta: m, content };
   }
 
@@ -394,6 +395,8 @@
     const cfCache = S.cfEval(m, S.cur);
     const sparks = m.sparks;
     const frzR = m.frz.r;
+    const mgStart = {};
+    for (const g of m.merges || []) mgStart[g.r1 + ',' + g.c1] = g;
 
     // valores (uma leitura por célula)
     const vals = [];
@@ -488,6 +491,15 @@
           if (k < c - 1) { spill = ` style="width:${w - 6}px;margin-left:${-(w - S.colW(c, m))}px"`; cls += ' spill'; }
         }
         if (frozen) css += stickyTop.replace('z-index:5', cls.includes('spill') ? 'z-index:6' : 'z-index:5');
+        const mg = mgStart[r + ',' + c];
+        if (mg) {
+          let w = 0, hh = 0;
+          for (let k = mg.c1; k <= mg.c2; k++) w += S.colW(k, m);
+          for (let k = mg.r1; k <= mg.r2; k++) if (!hidden.has(k)) hh += S.rowH(k, m);
+          const jc = va === 'center' ? 'center' : va === 'top' ? 'flex-start' : 'flex-end';
+          html += `<td class="${cls} mg" style="${css}text-align:${ha}"><div class="mgb" style="${/background/.test(css) ? '' : 'background:#fff;'}${css}width:${w}px;height:${hh}px;justify-content:${jc}">${extra}<div class="cv">${inner}</div></div></td>`;
+          continue;
+        }
         html += `<td class="${cls}" style="${css}text-align:${ha};vertical-align:${va === 'center' ? 'middle' : va}">${extra}<div class="cv"${spill}>${inner}</div></td>`;
       }
       html += '</tr>';
@@ -512,10 +524,22 @@
     S.paintSel();
   };
 
+  // ---------- células mescladas ----------
+  // O td de cada célula continua existindo (S.tds[r][c] não muda); a primeira célula desenha o bloco inteiro.
+  S.mergeAt = (r, c, m = S.meta()) => (m.merges || []).find((g) => S.inRng(g, r, c)) || null;
+
   // ---------- seleção ----------
   S.cellRect = (r, c) => {
     const td = S.tds[r] && S.tds[r][c];
     if (!td) return null;
+    const mg = S.mergeAt(r, c);
+    if (mg && mg.r1 === r && mg.c1 === c) {
+      const m = S.meta(), hid = new Set(m.hidden);
+      let w = 0, h = 0;
+      for (let k = mg.c1; k <= mg.c2; k++) w += S.colW(k, m);
+      for (let k = mg.r1; k <= mg.r2; k++) if (!hid.has(k)) h += S.rowH(k, m);
+      return { x: td.offsetLeft, y: td.offsetTop, w, h };
+    }
     return { x: td.offsetLeft, y: td.offsetTop, w: td.offsetWidth, h: td.offsetHeight };
   };
   S.rngRect = (g) => {
@@ -560,6 +584,14 @@
     if (extend) {
       S.sel.rng = norm({ r1: S.sel.r, c1: S.sel.c, r2: r, c2: c });
     } else {
+      const mg = S.mergeAt(r, c);
+      if (mg && (r !== mg.r1 || c !== mg.c1)) {
+        // seta ou Enter a partir do bloco: sai dele, como no Excel; nos outros casos seleciona o bloco
+        const dentro = !opts.noScroll && S.sel.r === mg.r1 && S.sel.c === mg.c1;
+        if (dentro && r > mg.r1) r = mg.r2 + 1;
+        else if (dentro) c = mg.c2 + 1;
+        else { r = mg.r1; c = mg.c1; }
+      }
       S.sel.r = r; S.sel.c = c; S.sel.rng = { r1: r, c1: c, r2: r, c2: c };
     }
     if (r >= S.nrows - 5 || c >= S.ncols - 2) { S.nrows0 = Math.max(S.nrows, r + 40); S.renderGrid(); }

@@ -419,7 +419,8 @@
       const trStyle = isH ? 'display:none' : `height:${h}px`;
       const stickyTop = frozen ? `position:sticky;top:${top}px;z-index:5;` : '';
       const inFilter = filterRng && r > filterRng.r1 && r <= filterRng.r2 && m.hidden.length;
-      html += `<tr data-r="${r}" style="${trStyle}"${frozen ? ' class="frz"' : ''}><th class="rh${inFilter ? ' flt' : ''}" data-hr="${r}" style="${frozen ? `position:sticky;top:${top}px;z-index:7;` : ''}">${r + 1}</th>`;
+      const ir = S.linhaProgresso(r) ? ' class="ir" title="Clique para ir ao exercício"' : '';
+      html += `<tr data-r="${r}" style="${trStyle}"${frozen ? ' class="frz"' : ir}><th class="rh${inFilter ? ' flt' : ''}" data-hr="${r}" style="${frozen ? `position:sticky;top:${top}px;z-index:7;` : ''}">${r + 1}</th>`;
       if (frozen && !isH) top += h;
       const rowVals = sheetVals[r] || [];
       for (let c = 0; c < nC; c++) {

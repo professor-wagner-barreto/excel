@@ -19,6 +19,7 @@
     S.initRibbon();
     S.initTabs();
     S.initPivotPane();
+    S.initProgresso();
     const m = S.meta();
     S.sel = m.sel || { r: 0, c: 0, rng: { r1: 0, c1: 0, r2: 0, c2: 0 } };
     S.renderAll();

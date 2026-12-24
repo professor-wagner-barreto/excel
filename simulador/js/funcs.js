@@ -20,6 +20,7 @@
     // Estatística
     ['MÉDIA', 'núm1; [núm2]; ...', 'Média aritmética.', 'Estatística'],
     ['MÉDIASE', 'intervalo; critérios; [intervalo_média]', 'Média das células que atendem a um critério.', 'Estatística'],
+    ['MÉDIASES', 'intervalo_média; intervalo_critérios1; critérios1; ...', 'Média das células que atendem a vários critérios.', 'Estatística'],
     ['MÁXIMO', 'núm1; [núm2]; ...', 'Maior valor.', 'Estatística'],
     ['MÍNIMO', 'núm1; [núm2]; ...', 'Menor valor.', 'Estatística'],
     ['MÁXIMOSES', 'intervalo_máximo; intervalo_critérios1; critérios1; ...', 'Maior valor entre as células que atendem aos critérios.', 'Estatística'],
@@ -32,6 +33,8 @@
     ['MED', 'núm1; [núm2]; ...', 'Mediana (valor do meio).', 'Estatística'],
     ['MAIOR', 'matriz; k', 'O k-ésimo maior valor.', 'Estatística'],
     ['MENOR', 'matriz; k', 'O k-ésimo menor valor.', 'Estatística'],
+    ['MODO.ÚNICO', 'núm1; [núm2]; ...', 'O valor que mais se repete.', 'Estatística'],
+    ['ORDEM.EQ', 'núm; ref; [ordem]', 'Posição de um número numa lista (1 = maior).', 'Estatística'],
     // Lógica
     ['SE', 'teste_lógico; [valor_se_verdadeiro]; [valor_se_falso]', 'Retorna um valor se a condição for verdadeira e outro se for falsa.', 'Lógica'],
     ['SES', 'teste_lógico1; valor_se_verdadeiro1; ...', 'Testa várias condições e retorna o valor da primeira verdadeira.', 'Lógica'],
@@ -64,6 +67,9 @@
     ['MINÚSCULA', 'texto', 'Converte para minúsculas.', 'Texto'],
     ['PRI.MAIÚSCULA', 'texto', 'Primeira Letra De Cada Palavra Em Maiúscula.', 'Texto'],
     ['CONCATENAR', 'texto1; [texto2]; ...', 'Junta vários textos.', 'Texto'],
+    ['CONCAT', 'texto1; [texto2]; ...', 'Junta textos ou intervalos.', 'Texto'],
+    ['TEXTOANTES', 'texto; delimitador; [núm_instância]', 'Texto que vem antes de um separador.', 'Texto'],
+    ['TEXTODEPOIS', 'texto; delimitador; [núm_instância]', 'Texto que vem depois de um separador.', 'Texto'],
     ['UNIRTEXTO', 'delimitador; ignorar_vazio; texto1; ...', 'Junta textos com um separador.', 'Texto'],
     ['TEXTO', 'valor; formato_texto', 'Formata um número como texto.', 'Texto'],
     ['VALOR', 'texto', 'Converte texto em número.', 'Texto'],
@@ -78,6 +84,8 @@
     ['MÊS', 'núm_série', 'Mês de uma data.', 'Data e Hora'],
     ['ANO', 'núm_série', 'Ano de uma data.', 'Data e Hora'],
     ['DIA.DA.SEMANA', 'núm_série; [retornar_tipo]', 'Dia da semana (1 = domingo).', 'Data e Hora'],
+    ['DATAM', 'data_inicial; meses', 'Data alguns meses antes ou depois.', 'Data e Hora'],
+    ['FIMMÊS', 'data_inicial; meses', 'Último dia do mês.', 'Data e Hora'],
     ['DIATRABALHOTOTAL', 'data_inicial; data_final; [feriados]', 'Dias úteis entre duas datas.', 'Data e Hora'],
     // Informação
     ['ÉNÚM', 'valor', 'VERDADEIRO se for número.', 'Informações'],

@@ -54,6 +54,7 @@
     el.focus();
     el.setSelectionRange(el.value.length, el.value.length);
     autoGrow();
+    paintRefs();
     S.emit('editstart');
     S.setMode(mode === 'edit' ? 'Editar' : 'Inserir');
   };
@@ -72,11 +73,13 @@
   }
   S.endEditUI = () => {
     const el = ed();
+    paintPoint(null);
     el.style.display = 'none';
     el.value = '';
     $('fx-cancel').hidden = true; $('fx-ok').hidden = true;
     hideAC();
     S.edit = null;
+    paintRefs();
     S.setMode('Pronto');
     S.updateBar();
     focusKb();
@@ -89,19 +92,27 @@
     let text = ed().value;
     if (S.edit.sheet !== S.cur) { S.cur = S.edit.sheet; }
     if (text === S.edit.orig && !opts.fillSel) { S.endEditUI(); S.moveAfter(dr, dc); return true; }
-    // fecha parênteses que faltaram (como o Excel)
-    if (text[0] === '=') {
-      const open = (text.replace(/"[^"]*"/g, '').match(/\(/g) || []).length;
-      const close = (text.replace(/"[^"]*"/g, '').match(/\)/g) || []).length;
-      if (open > close && open - close <= 3) text += ')'.repeat(open - close);
+    if (S.edit.auto && text.toLowerCase() === S.edit.auto.toLowerCase()) text = S.edit.auto; // aceita a sugestão da coluna
+    const entry = (S.style(r, c) || {}).nf === '@' ? { kind: 'text' } : E.parseEntry(text);
+    if (entry.kind === 'formula') {
+      text = E.tidy(entry.value);
+      const f = E.toEngine(text);
+      const invalid = !S.hf.validateFormula(f);
+      if (invalid || E.unknownNames(text).length) {
+        const fix = E.suggest(text);
+        if (fix && S.hf.validateFormula(E.toEngine(fix)) && !E.unknownNames(fix).length) {
+          S.confirm('Há um erro na fórmula que você digitou. Quer aceitar a correção abaixo?\n\n' + fix, 'Fórmula', () => {
+            setTimeout(() => { if (!S.edit) return; ed().value = fbar().value = fix; S.commitEdit(dr, dc, opts); }, 0);
+          }, 'Sim', 'Não');
+          return false;
+        }
+      }
+      if (invalid) { S.alert(S.formulaProblem(text), 'Fórmula'); return false; }
+    } else {
+      const dvErr = S.checkDV ? S.checkDV(r, c, text) : null; // validação de dados (lista)
+      if (dvErr) { S.alert(dvErr, 'Validação de dados'); return false; }
     }
-    // validação de dados (lista)
-    const dvErr = S.checkDV ? S.checkDV(r, c, text) : null;
-    if (dvErr) { S.alert(dvErr, 'Validação de dados'); return false; }
-    if (text[0] === '=' && text.length > 1 && !S.hf.validateFormula(E.normalizeInput(text))) {
-      S.alert(S.formulaProblem(text), 'Fórmula');
-      return false;
-    }
+    const isF = entry.kind === 'formula';
     const target = opts.fillSel ? S.sel.rng : null;
     S.endEditUI();
     S.mutate(() => {
@@ -111,7 +122,7 @@
         }
         // Ctrl+Enter: mesma entrada em todas as células (fórmulas se ajustam)
         S.applyInput(r, c, text);
-        if (text[0] === '=') {
+        if (isF) {
           S.hf.copy({ start: S.at(r, c), end: S.at(r, c) });
           for (let rr = target.r1; rr <= target.r2; rr++) for (let cc = target.c1; cc <= target.c2; cc++) if (rr !== r || cc !== c) S.hf.paste(S.at(rr, cc));
         } else {
@@ -120,13 +131,23 @@
       } else {
         const err = S.applyInput(r, c, text);
         if (err) throw new Error(err);
-        if (S.afterCellInput) S.afterCellInput(r, c, text);
+        if (isF && S.afterCellInput) S.afterCellInput(r, c, text);
       }
     });
+    if (isF) explainResult(r, c, text);
+    else if (entry.kind === 'text' && /^\s*[+-]?\d+\.\d+\s*$/.test(text)) S.toast(`${text.trim()} ficou como texto. Para casas decimais, use vírgula: ${text.trim().replace('.', ',')}`, 6000);
     if (!target) S.moveAfter(dr, dc);
     else S.paintSel();
     return true;
   };
+  /* avisos que ajudam quando a fórmula é aceita mas dá erro */
+  function explainResult(r, c, text) {
+    const v = S.val(r, c);
+    if (!v || typeof v !== 'object') return;
+    if (v.type === 'CYCLE') {
+      S.alert('Esta fórmula faz referência à própria célula ' + S.addr(r, c) + ', direta ou indiretamente (referência circular), e não pode ser calculada.\n\nTire ' + S.addr(r, c) + ' da fórmula ou escreva a fórmula em outra célula.', 'Referência circular');
+    } else if (v.type === 'NAME') { const h = E.nameHint(text); if (h) S.toast(h, 7000); }
+  }
   S.moveAfter = (dr, dc) => {
     if (!dr && !dc) { S.paintSel(); S.updateBar(); return; }
     const g = S.sel.rng;
@@ -137,21 +158,29 @@
       if (dc) { c += dc; if (c > g.c2) { c = g.c1; r = r + 1 > g.r2 ? g.r1 : r + 1; } if (c < g.c1) { c = g.c2; r = r - 1 < g.r1 ? g.r2 : r - 1; } }
       S.sel.r = r; S.sel.c = c; S.paintSel(); S.updateBar(); return;
     }
-    let r = S.sel.r + dr;
+    // Tab, Tab, Enter: volta para a coluna em que a sequência de Tab começou
+    const tab = S._tab && S._tab.r === S.sel.r && S._tab.c === S.sel.c && S._tab.sheet === S.cur ? S._tab : null;
+    let r = S.sel.r + dr, c = S.sel.c + dc;
     if (dr) r = S.visibleRow(r, dr > 0 ? 1 : -1);
-    S.select(Math.max(0, r), Math.max(0, S.sel.c + dc));
+    if (dr > 0 && tab) c = tab.c0;
+    const c0 = tab ? tab.c0 : S.sel.c;
+    S.select(Math.max(0, r), Math.max(0, c));
+    S._tab = dc > 0 ? { sheet: S.cur, r: S.sel.r, c: S.sel.c, c0 } : null;
     S.updateBar();
   };
 
   // ---------- apontar referências durante a edição de fórmula ----------
+  // "+", "-" e "@" também começam uma fórmula, como no Excel
+  const isFormulaText = (t) => /^\s*[=+\-@]/.test(t) && !(S.edit && (S.style(S.edit.r, S.edit.c) || {}).nf === '@');
   function canPoint() {
     if (!S.edit) return false;
     const el = ed();
     const t = el.value;
-    if (t[0] !== '=') return false;
+    if (!isFormulaText(t)) return false;
     const pos = el.selectionStart;
     if (S.edit.point && pos === S.edit.point.end) return true;
     const before = t.slice(0, pos).replace(/\s+$/, '');
+    if ((before.replace(/""/g, '').match(/"/g) || []).length % 2) return false; // dentro de um texto
     return /[=(;+\-*/^&<>:]$/.test(before);
   }
   S.canPoint = canPoint;
@@ -172,6 +201,7 @@
     autoGrow();
     S.setMode('Apontar');
     paintPoint(g);
+    paintRefs();
   }
   function paintPoint(g) {
     const pb = $('pointbox');
@@ -180,17 +210,40 @@
     Object.assign(pb.style, { display: 'block', left: rc.x - 1 + 'px', top: rc.y - 1 + 'px', width: rc.w + 1 + 'px', height: rc.h + 1 + 'px' });
   }
   S.paintPoint = paintPoint;
+  // cada referência da fórmula em edição ganha um contorno colorido na grade
+  const REF_CORES = ['#1f6fd1', '#c0392b', '#7b3fb5', '#15803d', '#b8580b', '#0e7490', '#be185d'];
+  function paintRefs() {
+    let box = $('refboxes');
+    if (!box) { box = document.createElement('div'); box.id = 'refboxes'; $('pointbox').before(box); }
+    box.textContent = '';
+    if (!S.edit || !isFormulaText(ed().value)) return;
+    const cores = new Map();
+    for (const f of E.refs(ed().value)) {
+      const key = ((f.sheet || '') + '!' + f.a + ':' + (f.b || f.a)).replace(/\$/g, '').toUpperCase();
+      if (!cores.has(key)) cores.set(key, REF_CORES[cores.size % REF_CORES.length]);
+      const nome = f.sheet || S.book.sheets[S.edit.sheet].name;
+      if (nome.toLowerCase() !== S.meta().name.toLowerCase()) continue;
+      const g = S.parseRange(f.a + (f.b ? ':' + f.b : ''));
+      const rc = g && S.rngRect(g);
+      if (!rc) continue;
+      const d = document.createElement('div');
+      Object.assign(d.style, { left: rc.x - 1 + 'px', top: rc.y - 1 + 'px', width: rc.w + 1 + 'px', height: rc.h + 1 + 'px', borderColor: cores.get(key), background: cores.get(key) + '14' });
+      box.appendChild(d);
+    }
+  }
+  S.on('render', () => { if (S.edit) paintRefs(); });
 
   // ---------- autocompletar funções e dica de sintaxe ----------
   let ac = { items: [], idx: 0, token: '', start: 0 };
+  const campo = () => (document.activeElement === fbar() ? fbar() : ed());
   function hideAC() { $('ac').style.display = 'none'; ac.items = []; $('fhint').style.display = 'none'; }
   function updateAC() {
     const el = ed();
     const t = el.value, pos = el.selectionStart;
-    if (t[0] !== '=') { hideAC(); return; }
+    if (!isFormulaText(t)) { hideAC(); return; }
     const before = t.slice(0, pos);
     const quotes = (before.match(/"/g) || []).length;
-    const m = /(^|[=(;+\-*/^&<>:\s])([A-Za-zÀ-úÇç][A-Za-zÀ-úÇç0-9.]*)$/.exec(before);
+    const m = /(^|[=(;+\-*/^&<>:\s@])([A-Za-zÀ-úÇç][A-Za-zÀ-úÇç0-9.]*)$/.exec(before);
     const box = $('ac');
     if (m && quotes % 2 === 0 && !/^[A-Za-z]{1,3}\d+$/.test(m[2])) {
       const tok = m[2].toUpperCase();
@@ -199,7 +252,7 @@
       if (items.length) {
         ac = { items, idx: 0, token: m[2], start: pos - m[2].length };
         box.innerHTML = items.map((f, k) => `<div class="aci${k === 0 ? ' on' : ''}" data-k="${k}"><b>${f.n}</b><span>${S.esc(f.d)}</span></div>`).join('');
-        const r = el.getBoundingClientRect();
+        const r = campo().getBoundingClientRect();
         Object.assign(box.style, { display: 'block', left: r.left + 'px', top: r.bottom + 2 + 'px' });
         $('fhint').style.display = 'none';
         return;
@@ -223,7 +276,7 @@
       if (f && f.a) {
         const args = f.a.split(';').map((a, i) => (i === Math.min(argn, f.a.split(';').length - 1) ? `<b>${S.esc(a.trim())}</b>` : S.esc(a.trim())));
         hint.innerHTML = `${f.n}(${args.join('; ')})`;
-        const r = el.getBoundingClientRect();
+        const r = campo().getBoundingClientRect();
         Object.assign(hint.style, { display: 'block', left: r.left + 'px', top: r.bottom + 2 + 'px' });
         return;
       }
@@ -240,6 +293,7 @@
     const p = ac.start + f.n.length + 1;
     el.setSelectionRange(p, p);
     fbar().value = el.value;
+    fbar().setSelectionRange(p, p);
     hideAC(); updateAC(); autoGrow();
   }
   S.insertFunction = (name) => {
@@ -275,18 +329,23 @@
     }
   }
 
-  function editorKey(ev) {
-    const el = ev.target;
+  function acKey(ev) { // setas e Tab na lista de funções; true se a tecla foi usada
     const key = ev.key;
     if (ac.items.length && $('ac').style.display === 'block') {
       if (key === 'ArrowDown' || key === 'ArrowUp') {
         ev.preventDefault();
         ac.idx = (ac.idx + (key === 'ArrowDown' ? 1 : -1) + ac.items.length) % ac.items.length;
         [...$('ac').children].forEach((d, k) => d.classList.toggle('on', k === ac.idx));
-        return;
+        return true;
       }
-      if (key === 'Tab') { ev.preventDefault(); acceptAC(); return; }
+      if (key === 'Tab') { ev.preventDefault(); acceptAC(); return true; }
     }
+    return false;
+  }
+  function editorKey(ev) {
+    const el = ev.target;
+    const key = ev.key;
+    if (acKey(ev)) return;
     if (key === 'Enter' && ev.altKey) { // quebra de linha na célula
       ev.preventDefault();
       const p = el.selectionStart; el.value = el.value.slice(0, p) + '\n' + el.value.slice(el.selectionEnd);
@@ -318,10 +377,29 @@
       return;
     }
   }
-  function syncFromEditor() {
+  /* completa com um texto que já existe na mesma coluna (o Excel faz isso ao digitar) */
+  function suggestFromColumn(ev) {
+    S.edit.auto = null;
+    const el = ed(), t = el.value;
+    if (S.edit.mode !== 'enter' || !ev || !/^insert(Text|CompositionText)$/.test(ev.inputType || '') || el.selectionStart !== t.length) return;
+    if (!t.trim() || E.parseEntry(t).kind !== 'text' || t[0] === "'" || /^[=+\-@\d]/.test(t)) return;
+    const { r, c } = S.edit, achados = new Map();
+    for (const d of [-1, 1]) for (let k = r + d; k >= 0 && k < S.nrows; k += d) {
+      const v = S.val(k, c);
+      if (S.isBlankVal(v)) break;
+      if (typeof v === 'string' && !S.isFormula(k, c) && !v.includes('\n')) achados.set(v.toLowerCase(), v);
+    }
+    const ops = [...achados.values()].filter((v) => v.length > t.length && v.toLowerCase().startsWith(t.toLowerCase()));
+    if (ops.length !== 1) return;
+    S.edit.auto = ops[0];
+    el.value = t + ops[0].slice(t.length);
+    el.setSelectionRange(t.length, el.value.length);
+  }
+  function syncFromEditor(ev) {
+    if (S.edit) suggestFromColumn(ev);
     fbar().value = ed().value;
     if (S.edit && S.edit.point && ed().selectionStart !== S.edit.point.end) { S.edit.point = null; paintPoint(null); S.setMode(S.edit.mode === 'edit' ? 'Editar' : 'Inserir'); }
-    autoGrow(); updateAC();
+    autoGrow(); updateAC(); paintRefs();
   }
 
   // ======================= teclado na grade =======================
@@ -347,11 +425,15 @@
         a: () => S.selectRange({ r1: 0, c1: 0, r2: S.nrows - 1, c2: S.ncols - 1 }, { r, c }),
         g: () => { $('namebox').focus(); $('namebox').select(); },
         '`': () => S.cmd('showFormulas'), "'": () => S.cmd('showFormulas'),
+        ':': () => { const d = new Date(); S.startEdit('enter', E.formatNumber((d.getHours() * 60 + d.getMinutes()) / 1440, 'hh:mm')); },
         ';': () => { S.startEdit('enter', E.formatNumber(Math.floor(Date.now() / 86400000 + 25569 - new Date().getTimezoneOffset() / 1440), 'dd/mm/yyyy')); },
         home: () => S.select(0, 0, ev.shiftKey), end: () => { const u = S.usedSize(); S.select(u.rows - 1, u.cols - 1, ev.shiftKey); },
         f: () => S.toast('Use Ctrl+F do navegador para localizar texto na página.'),
       }[k];
       if (k === 'v' && ev.altKey) { ev.preventDefault(); S.cmd('pasteSpecial'); return; }
+      if (key === ' ') { ev.preventDefault(); S.selectRange({ r1: 0, c1: g.c1, r2: S.nrows - 1, c2: g.c2 }, { r, c }); S.updateBar(); return; }
+      const fmt = ev.shiftKey && { Digit1: 'numero', Digit2: 'hora', Digit3: 'data', Digit4: 'moeda', Digit5: 'pct' }[ev.code];
+      if (fmt) { ev.preventDefault(); S.cmd('numfmt', fmt); return; }
       const arrowsJ = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
       if (arrowsJ[key]) {
         ev.preventDefault();
@@ -386,6 +468,7 @@
       S.updateBar();
       return;
     }
+    if (key === ' ' && ev.shiftKey) { ev.preventDefault(); S.selectRange({ r1: g.r1, c1: 0, r2: g.r2, c2: S.ncols - 1 }, { r, c }); S.updateBar(); return; }
     if (key === 'Enter') { ev.preventDefault(); S.moveAfter(ev.shiftKey ? -1 : 1, 0); return; }
     if (key === 'Tab') { ev.preventDefault(); S.moveAfter(0, ev.shiftKey ? -1 : 1); return; }
     if (key === 'F2') { ev.preventDefault(); S.startEdit('edit'); return; }
@@ -502,7 +585,7 @@
     const { r1, c1 } = S.sel.rng;
     S.mutate(() => {
       rows.forEach((row, i) => row.forEach((v, j) => {
-        S.applyInput(r1 + i, c1 + j, v);
+        if (S.applyInput(r1 + i, c1 + j, v, { paste: true })) S.setCell(r1 + i, c1 + j, E.protectText(v));
       }));
       S.selectRange({ r1, c1, r2: r1 + rows.length - 1, c2: c1 + Math.max(...rows.map((x) => x.length)) - 1 });
     });
@@ -537,6 +620,15 @@
       xs.forEach((x, i) => { num += (x - mx) * (src[i] - my); den += (x - mx) ** 2; });
       const b = num / den, a = my - b * mx;
       for (let k = 1; k <= n; k++) out.push(+(backwards ? a + b * (-k) : a + b * (len - 1 + k)).toFixed(10));
+      return out;
+    }
+    if (allNum && len === 1 && nfs[0] === 'mmm/yy') { // mês a mês
+      const d = E.serialToDate(src[0]);
+      for (let k = 1; k <= n; k++) out.push(Math.round(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + (backwards ? -k : k), 1) / 86400000) + 25569);
+      return out;
+    }
+    if (allNum && len === 1 && E.category(nfs[0]) === 'time') { // hora a hora
+      for (let k = 1; k <= n; k++) out.push((((src[0] + (backwards ? -k : k) / 24) % 1) + 1) % 1);
       return out;
     }
     if (allNum && len === 1 && nfs[0] && /[dy]/i.test(nfs[0]) && !/0/.test(nfs[0])) {
@@ -778,8 +870,7 @@
         kb.value = ' ';
         if (S.selectedChart) return;
         S.startEdit('enter', v);
-        if (S.edit && ed().value === '=') S.setMode('Inserir');
-        updateAC();
+        if (S.edit) syncFromEditor({ inputType: 'insertText' });
       }
     });
     kb.addEventListener('copy', (ev) => { ev.preventDefault(); ev.clipboardData.setData('text/plain', S.copySel(false)); });
@@ -800,11 +891,18 @@
     // barra de fórmulas
     const fb = fbar();
     fb.addEventListener('focus', () => {
-      if (!S.edit) { S.startEdit('edit'); }
-      setTimeout(() => fb.focus(), 0);
+      if (S.edit) return;
+      S.startEdit('edit'); // leva o foco para a célula; devolve para a barra
+      const e = S.edit;
+      // se a edição já terminou (computador lento), devolver o foco abriria outra edição
+      setTimeout(() => { if (e && S.edit === e) fb.focus(); }, 0);
     });
-    fb.addEventListener('input', () => { if (S.edit) { ed().value = fb.value; autoGrow(); } });
+    const fbSync = () => { if (!S.edit) return; S.edit.auto = null; ed().value = fb.value; ed().setSelectionRange(fb.selectionStart, fb.selectionEnd); if (S.edit.point && fb.selectionStart !== S.edit.point.end) { S.edit.point = null; paintPoint(null); } autoGrow(); updateAC(); paintRefs(); };
+    fb.addEventListener('input', fbSync);
+    fb.addEventListener('click', fbSync);
+    fb.addEventListener('keyup', (ev) => { if (/^Arrow(Left|Right)|Home|End/.test(ev.key)) fbSync(); });
     fb.addEventListener('keydown', (ev) => {
+      if (acKey(ev)) return;
       if (ev.key === 'Enter') { ev.preventDefault(); ed().value = fb.value; S.commitEdit(ev.shiftKey ? -1 : 1, 0); }
       else if (ev.key === 'Escape') { ev.preventDefault(); S.cancelEdit(); }
       else if (ev.key === 'Tab') { ev.preventDefault(); ed().value = fb.value; S.commitEdit(0, 1); }

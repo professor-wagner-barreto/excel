@@ -251,4 +251,6 @@ label.dis { color: #999; }
 /* contato do professor no rodapé */
 .status .contato { margin-left: 18px; white-space: nowrap; }
 .status .contato a { color: inherit; }
+.status .zap { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
+.status .zap svg { width: 14px; height: 14px; flex: none; }
 @media (max-width: 760px) { .status .contato { margin-left: 8px; overflow: hidden; text-overflow: ellipsis; } }

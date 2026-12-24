@@ -552,7 +552,6 @@
   S.fileMenu = (anchor) => {
     S.menu(anchor, [
       { label: 'Recomeçar esta aula do zero', icon: 'reset', onClick: () => S.confirm('Apagar tudo o que você fez nesta aula e voltar à planilha original?\n\nIsso não pode ser desfeito.', 'Recomeçar', () => { S.resetAll(); S.toast('A aula voltou ao início.'); }, 'Apagar e recomeçar') },
-      { label: 'Baixar a planilha original (.xlsx)', icon: 'download', onClick: () => { location.href = `../arquivos/Excel${S.aula}_Aluno.xlsx`; } },
       '-',
       { label: S.aula === '1' ? 'Ir para a Aula 2' : 'Ir para a Aula 1', onClick: () => { location.href = `?aula=${S.aula === '1' ? '2' : '1'}`; } },
       { label: 'Voltar para o site do curso', icon: 'home', onClick: () => { location.href = '../'; } },

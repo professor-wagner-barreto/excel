@@ -178,8 +178,12 @@ button { font-family: inherit; }
 .aci.on { background: var(--green-sel); }
 .fhint { position: fixed; display: none; z-index: 1001; background: #fff; border: 1px solid #c8c8c8; padding: 3px 8px; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.12); white-space: nowrap; }
 .fhint b { font-weight: 700; }
-#toast { position: fixed; left: 50%; bottom: 72px; transform: translate(-50%, 20px); background: #323130; color: #fff; padding: 10px 16px; border-radius: 6px; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 2000; max-width: 80vw; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
-#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast, #acerto { position: fixed; left: 50%; bottom: 72px; transform: translate(-50%, 20px); background: #323130; color: #fff; padding: 10px 16px; border-radius: 6px; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 2000; max-width: 80vw; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+#toast.show, #acerto.show { opacity: 1; transform: translate(-50%, 0); }
+#toast.show + #acerto { bottom: 122px; }
+/* aba Progresso: a linha leva ao exercício */
+#grid tr.ir td:nth-child(-n+6) { cursor: pointer; }
+#grid tr.ir:has(td:nth-child(-n+6):hover) td:nth-child(-n+6) { background-color: #e8f3ec !important; }
 #kb { position: fixed; left: -1000px; top: 0; width: 40px; height: 20px; opacity: 0; }
 #measure { position: absolute; visibility: hidden; white-space: pre; left: -9999px; top: 0; }
 #loading { position: fixed; inset: 0; display: grid; place-items: center; background: #fff; font-size: 15px; color: var(--muted); z-index: 3000; }

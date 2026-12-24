@@ -68,7 +68,7 @@
   const nums = (rng) => { const o = []; for (const row of rng.data) for (const v of row) { const n = num(v); if (n !== null) o.push(n); } return o; };
   const erro = (tipo, msg) => new MOD.CellError(MOD.ErrorType[tipo], msg);
   const comoTexto = (v) => { const n = num(v); return n !== null ? general(n) : typeof v === 'boolean' ? (v ? 'VERDADEIRO' : 'FALSO') : vazio(v) ? '' : String(v); };
-  function criterio(c) { // ">5", "Carne", "Ca*"
+  function criterio(c) { // ">5", "Papelaria", "Pa*"
     const n0 = num(c);
     if (n0 !== null) return (v) => num(v) === n0;
     const m = /^(<=|>=|<>|<|>|=)?([\s\S]*)$/.exec(String(c));

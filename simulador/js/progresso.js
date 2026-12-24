@@ -1,4 +1,4 @@
-/* Simulador · aviso de exercício correto e atalho da aba Progresso para cada exercício */
+/* Simulador · aviso de exercício correto, atalho da aba Progresso para cada exercício e botão de recomeçar */
 (function () {
   'use strict';
   const S = window.S;
@@ -69,8 +69,26 @@
     S.focusKb();
   };
 
+  // ---------- botão para recomeçar a aula, abaixo da lista ----------
+  const criarRecomeco = () => {
+    const d = document.createElement('div');
+    d.id = 'recomeco';
+    d.innerHTML = '<button type="button" class="btn">↺ Recomeçar esta aula do zero</button><span>Seu trabalho fica salvo só neste navegador, neste computador.</span>';
+    ['mousedown', 'dblclick', 'contextmenu'].forEach((t) => d.addEventListener(t, (ev) => ev.stopPropagation()));
+    d.querySelector('button').onclick = () => { if (!S.edit || S.commitEdit()) S.recomecarAula(); };
+    $('gridwrap').appendChild(d);
+    S.on('render', () => {
+      let ult = -1;
+      if (S.meta().name === ABA) for (let r = 0; r < S.usedSize().rows; r++) if (numero(r, S.cur)) ult = r;
+      const p = ult < 0 ? null : S.cellRect(ult + 2, 0);
+      d.style.display = p ? 'flex' : 'none';
+      if (p) { d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; }
+    });
+  };
+
   S.initProgresso = () => {
     antes = ler();
+    criarRecomeco();
     S.on('changed', conferir);
     $('scroller').addEventListener('click', (ev) => {
       if (S.edit || ev.shiftKey || ev.ctrlKey || ev.metaKey) return;

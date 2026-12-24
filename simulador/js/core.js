@@ -53,7 +53,7 @@
 
   // valor como o usuário vê
   S.display = (r, c, m = S.meta(), i = S.cur) => {
-    if (S.showFormulas && S.isFormula(r, c, i)) return S.hf.getCellFormula(S.at(r, c, i));
+    if (S.showFormulas && S.isFormula(r, c, i)) return E.fromEngine(S.hf.getCellFormula(S.at(r, c, i)));
     const v = S.val(r, c, i);
     return S.fmtValue(v, (S.style(r, c, m) || {}).nf);
   };
@@ -66,21 +66,23 @@
   };
   // texto do conteúdo para a barra de fórmulas
   S.barText = (r, c) => {
-    if (S.isFormula(r, c)) return S.hf.getCellFormula(S.at(r, c));
+    if (S.isFormula(r, c)) return E.fromEngine(S.hf.getCellFormula(S.at(r, c)));
     const raw = S.raw(r, c);
     if (raw === null || raw === undefined) return '';
+    const nf = (S.style(r, c) || {}).nf || '';
     if (typeof raw === 'number') {
-      const nf = (S.style(r, c) || {}).nf || '';
-      if (/[dy]/i.test(nf) && !/0/.test(nf)) return E.formatNumber(raw, 'dd/mm/yyyy');
-      if (/^h/i.test(nf)) return E.formatNumber(raw, 'hh:mm');
-      if (/%/.test(nf)) return E.formatNumber(raw * 100, 'General') + '%';
-      return E.formatNumber(raw, 'General');
+      const cat = E.category(nf);
+      if (cat === 'date' && raw >= 0) return E.formatNumber(raw, Number.isInteger(raw) ? 'dd/mm/yyyy' : 'dd/mm/yyyy hh:mm:ss');
+      if (cat === 'time' && raw >= 0) return E.formatNumber(raw, raw >= 1 ? '[h]:mm:ss' : 'hh:mm:ss');
+      if (cat === 'percent') return E.fullNumber(raw * 100) + '%';
+      return E.fullNumber(raw);
     }
     if (typeof raw === 'boolean') return raw ? 'VERDADEIRO' : 'FALSO';
     const t = String(raw);
-    // apóstrofo que protege texto: só aparece quando o texto parece fórmula
-    if (t[0] === "'" && t[1] !== '=') return t.slice(1);
-    return t;
+    if (t[0] !== "'") return t;
+    // o apóstrofo aparece só quando, sem ele, o texto viraria número, data ou fórmula
+    const semAp = t.slice(1);
+    return nf !== '@' && E.parseEntry(semAp).kind !== 'text' || semAp[0] === "'" ? t : semAp;
   };
 
   // ---------- carregar aula ----------
@@ -239,31 +241,51 @@
     S.hf.setCellContents(S.at(g.r1, g.c1, i), arr);
   };
   /* aplica o que foi digitado: retorna mensagem de erro ou null */
-  S.applyInput = (r, c, text) => {
-    const m = S.meta();
-    let v = text;
-    if (v === '') v = null;
-    else if (v[0] === '=') v = E.normalizeInput(v);
-    if (v && v[0] === '=' && v.length > 1) {
-      if (!S.hf.validateFormula(v)) return S.formulaProblem(v);
-    }
-    S.setCell(r, c, v);
-    if (v !== null && v[0] !== '=') {
-      const st = S.style(r, c) || {};
-      if (!st.nf) {
-        const t = S.hf.getCellValueDetailedType(S.at(r, c));
-        if (t === 'NUMBER_DATE' || t === 'NUMBER_DATETIME') S.setStyle(r, c, { nf: 'dd/mm/yyyy' }, m);
-        else if (t === 'NUMBER_TIME') S.setStyle(r, c, { nf: 'hh:mm' }, m);
-        else if (t === 'NUMBER_PERCENT') S.setStyle(r, c, { nf: /[.,]\d/.test(v) ? '0.00%' : '0%' }, m);
-        else if (t === 'NUMBER_CURRENCY') S.setStyle(r, c, { nf: 'R$ #,##0.00' }, m);
+  S.applyInput = (r, c, text, opts = {}) => {
+    const nf = (S.style(r, c) || {}).nf;
+    if (nf === '@' && text !== '') { S.setCell(r, c, E.protectText(text[0] === "'" ? text.slice(1) : text)); return null; }
+    const e = E.parseEntry(text);
+    if (e.kind === 'formula') {
+      const f = E.toEngine(E.tidy(e.value));
+      const invalid = !S.hf.validateFormula(f);
+      // texto colado que só parece fórmula (telefone, "- item") continua texto
+      if (opts.paste && text.trim()[0] !== '=' && (invalid || E.unknownNames(f).length)) { S.setCell(r, c, E.protectText(text)); return null; }
+      if (invalid) return S.formulaProblem(e.value);
+      S.setCell(r, c, f);
+      if (!nf || nf === 'General') {
+        const inf = E.inferFormat(f, (ref) => {
+          const i = ref.sheet ? S.book.sheets.findIndex((m) => m.name.toLowerCase() === ref.sheet.toLowerCase()) : S.cur;
+          const p = S.parseRef(ref.a);
+          return i >= 0 ? (S.style(p.r, p.c, S.book.sheets[i]) || {}).nf : null;
+        });
+        if (inf) S.setStyle(r, c, { nf: inf });
       }
-    }
+    } else if (e.kind === 'number') {
+      const novo = E.category(e.nf), atual = E.category(nf);
+      // célula já em porcentagem: digitar 10 vale 10%
+      const v = atual === 'percent' && !e.nf && Math.abs(e.value) >= 1 ? Number((e.value / 100).toPrecision(15)) : e.value;
+      S.setCell(r, c, v);
+      const troca = novo !== atual && (novo === 'date' || novo === 'time' || novo === 'percent');
+      if (e.nf && (!nf || nf === 'General' || troca)) S.setStyle(r, c, { nf: e.nf });
+    } else if (e.kind === 'text') S.setCell(r, c, E.protectText(e.value));
+    else S.setCell(r, c, e.value);
+    if (typeof S.val(r, c) === 'number') S.widenFor(r, c);
     return null;
+  };
+  /* coluna com largura padrão cresce para o número caber, como no Excel */
+  S.widenFor = (r, c) => {
+    const m = S.meta(), nf = (S.style(r, c) || {}).nf;
+    if (m.colW[c]) return;
+    const v = S.val(r, c);
+    const t = nf && nf !== 'General' ? E.formatNumber(v, nf) : Number.isInteger(v) ? E.formatNumber(v) : '';
+    const w = Math.ceil(t.length * 7.4) + 10;
+    if (w > S.colW(c, m)) m.colW[c] = w;
   };
   S.formulaProblem = (f) => {
     let dica = 'Confira os parênteses, as aspas e os nomes das funções.';
     const semTexto = f.replace(/"[^"]*"/g, '""');
-    if (/,/.test(semTexto.replace(/\d,\d/g, ''))) dica = 'Aqui os argumentos são separados por ponto e vírgula ( ; ), não por vírgula.';
+    if (/\d\.\d/.test(semTexto)) dica = 'Para casas decimais use vírgula, não ponto: 2,5 em vez de 2.5.';
+    else if (/,/.test(semTexto.replace(/\d,\d/g, ''))) dica = 'Aqui os argumentos são separados por ponto e vírgula ( ; ), não por vírgula.';
     else if ((semTexto.match(/\(/g) || []).length !== (semTexto.match(/\)/g) || []).length) dica = 'Algum parêntese ficou sem par: confira se cada ( tem o seu ).';
     else if ((f.match(/"/g) || []).length % 2) dica = 'Faltou fechar as aspas de um texto.';
     return 'Há um problema com esta fórmula.\n\n' + dica + '\n\nNão está tentando digitar uma fórmula? Comece o texto com um apóstrofo: \'=texto';
@@ -412,7 +434,7 @@
           }
         }
         let text;
-        if (S.showFormulas && v !== null && S.hf.doesCellHaveFormula({ sheet: sid, row: r, col: c })) text = S.hf.getCellFormula({ sheet: sid, row: r, col: c });
+        if (S.showFormulas && v !== null && S.hf.doesCellHaveFormula({ sheet: sid, row: r, col: c })) text = E.fromEngine(S.hf.getCellFormula({ sheet: sid, row: r, col: c }));
         else text = S.fmtValue(v, st && st.nf);
         let css = '';
         if (tstyle) {
@@ -435,8 +457,11 @@
         if (frozen) cls += ' frzc';
         let inner = S.esc(text);
         if (isNum && !wrap && text.length * 7 > S.colW(c, m) && !(st && st.nf && /[dy]/.test(st.nf))) {
-          // número não cabe: ### como no Excel
-          if (!/E\+/.test(text)) inner = '#'.repeat(Math.max(1, Math.floor(S.colW(c, m) / 8)));
+          // número não cabe: o formato Geral arredonda; os outros mostram ### como no Excel
+          const geral = !(st && st.nf) || st.nf === 'General';
+          const cabe = geral ? E.generalFit(v, Math.floor(S.colW(c, m) / 7)) : null;
+          if (cabe !== null) inner = cabe;
+          else inner = '#'.repeat(Math.max(1, Math.floor(S.colW(c, m) / 8)));
         }
         let extra = '';
         if (cf && cf.bar) extra += `<span class="dbar" style="width:${cf.bar.pct.toFixed(1)}%;background:linear-gradient(90deg,#${cf.bar.color},#${cf.bar.color}22)"></span>`;

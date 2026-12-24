@@ -891,8 +891,11 @@
     // barra de fórmulas
     const fb = fbar();
     fb.addEventListener('focus', () => {
-      if (!S.edit) { S.startEdit('edit'); }
-      setTimeout(() => fb.focus(), 0);
+      if (S.edit) return;
+      S.startEdit('edit'); // leva o foco para a célula; devolve para a barra
+      const e = S.edit;
+      // se a edição já terminou (computador lento), devolver o foco abriria outra edição
+      setTimeout(() => { if (e && S.edit === e) fb.focus(); }, 0);
     });
     const fbSync = () => { if (!S.edit) return; S.edit.auto = null; ed().value = fb.value; ed().setSelectionRange(fb.selectionStart, fb.selectionEnd); if (S.edit.point && fb.selectionStart !== S.edit.point.end) { S.edit.point = null; paintPoint(null); } autoGrow(); updateAC(); paintRefs(); };
     fb.addEventListener('input', fbSync);

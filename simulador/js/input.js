@@ -91,7 +91,7 @@
     const { r, c } = S.edit;
     let text = ed().value;
     if (S.edit.sheet !== S.cur) { S.cur = S.edit.sheet; }
-    if (text === S.edit.orig && !opts.fillSel) { S.endEditUI(); S.moveAfter(dr, dc); return true; }
+    if (text === S.edit.orig && (!opts.fillSel || S.isCheck(r, c))) { S.endEditUI(); S.moveAfter(dr, dc); return true; }
     if (S.edit.auto && text.toLowerCase() === S.edit.auto.toLowerCase()) text = S.edit.auto; // aceita a sugestão da coluna
     const entry = (S.style(r, c) || {}).nf === '@' ? { kind: 'text' } : E.parseEntry(text);
     if (entry.kind === 'formula') {
@@ -509,7 +509,10 @@
     return lines.join('\n');
   }
   const normTsv = (t) => String(t || '').replace(/\r/g, '').replace(/\n+$/, '').trim();
+  const guideWarning = () => S.toast('As explicações e os enunciados não podem ser copiados. Digite a fórmula na célula amarela.');
+  /* devolve o texto copiado, ou null se a seleção inclui explicação ou enunciado */
   S.copySel = (cut) => {
+    if (S.hasGuide(S.sel.rng)) { guideWarning(); return null; }
     S.clip = { sheet: S.cur, rng: Object.assign({}, S.sel.rng), cut: !!cut, tsv: tsvOf(S.sel.rng) };
     S.paintSel();
     return S.clip.tsv;
@@ -873,8 +876,20 @@
         if (S.edit) syncFromEditor({ inputType: 'insertText' });
       }
     });
-    kb.addEventListener('copy', (ev) => { ev.preventDefault(); ev.clipboardData.setData('text/plain', S.copySel(false)); });
-    kb.addEventListener('cut', (ev) => { ev.preventDefault(); ev.clipboardData.setData('text/plain', S.copySel(true)); });
+    const copyEvent = (cut) => (ev) => {
+      ev.preventDefault();
+      const t = S.copySel(cut);
+      if (t !== null) ev.clipboardData.setData('text/plain', t);
+    };
+    kb.addEventListener('copy', copyEvent(false));
+    kb.addEventListener('cut', copyEvent(true));
+    // com a célula aberta para edição, o navegador copiaria (ou arrastaria) o trecho selecionado
+    const blockGuide = (ev) => {
+      if (!S.edit || !S.isGuide(S.edit.r, S.edit.c, S.edit.sheet)) return;
+      ev.preventDefault();
+      guideWarning();
+    };
+    for (const box of [ed(), fbar()]) for (const t of ['copy', 'cut', 'dragstart']) box.addEventListener(t, blockGuide);
     kb.addEventListener('paste', (ev) => {
       ev.preventDefault();
       const t = ev.clipboardData.getData('text/plain');

@@ -190,8 +190,8 @@
   S.registerCmd('align', (h) => S.applyStyle({ ha: h }));
   S.registerCmd('undo', () => S.doUndo(false));
   S.registerCmd('redo', () => S.doUndo(true));
-  S.registerCmd('copy', () => { S.copySel(false); try { navigator.clipboard.writeText(S.clip.tsv); } catch (e) { /* sem permissão */ } S.toast('Copiado. Selecione o destino e cole (Ctrl+V).'); });
-  S.registerCmd('cut', () => { S.copySel(true); S.toast('Recortado. Selecione o destino e cole (Ctrl+V).'); });
+  S.registerCmd('copy', () => { if (S.copySel(false) === null) return; try { navigator.clipboard.writeText(S.clip.tsv); } catch (e) { /* sem permissão */ } S.toast('Copiado. Selecione o destino e cole (Ctrl+V).'); });
+  S.registerCmd('cut', () => { if (S.copySel(true) === null) return; S.toast('Recortado. Selecione o destino e cole (Ctrl+V).'); });
   S.registerCmd('paste', () => S.pasteAny('all', false));
   S.registerCmd('pasteValues', () => S.pasteAny('values', false));
   S.registerCmd('pasteFormats', () => S.pasteAny('formats', false));

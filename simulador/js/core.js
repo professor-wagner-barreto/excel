@@ -53,7 +53,7 @@
 
   // valor como o usuário vê
   S.display = (r, c, m = S.meta(), i = S.cur) => {
-    if (S.showFormulas && S.isFormula(r, c, i)) return E.fromEngine(S.hf.getCellFormula(S.at(r, c, i)));
+    if (S.showFormulas && S.isFormula(r, c, i) && !S.isCheck(r, c, i)) return E.fromEngine(S.hf.getCellFormula(S.at(r, c, i)));
     const v = S.val(r, c, i);
     return S.fmtValue(v, (S.style(r, c, m) || {}).nf);
   };
@@ -66,6 +66,7 @@
   };
   // texto do conteúdo para a barra de fórmulas
   S.barText = (r, c) => {
+    if (S.isCheck(r, c)) return S.display(r, c); // mostra o resultado, nunca a fórmula
     if (S.isFormula(r, c)) return E.fromEngine(S.hf.getCellFormula(S.at(r, c)));
     const raw = S.raw(r, c);
     if (raw === null || raw === undefined) return '';
@@ -142,11 +143,49 @@
     S.sidMeta = map;
   };
 
+  // ---------- textos do material que não podem ser copiados ----------
+  /* Explicações e enunciados (colunas A e B) mostram fórmulas prontas: o aluno deve digitá-las.
+     A proteção segue o texto, não o endereço, para continuar valendo se linhas forem inseridas ou movidas.
+     Ficam de fora as células amarelas (resposta) e os textos que também existem nos dados. */
+  const ANSWER_BG = 'FFF2CC';
+  function guideTexts(data) {
+    const guide = new Set(), other = new Set();
+    for (const s of data.sheets) {
+      for (const [a, cell] of Object.entries(s.cells)) {
+        if (typeof cell.v !== 'string') continue;
+        const answer = (data.styles[cell.s] || {}).bg === ANSWER_BG;
+        (/^[AB]\d/.test(a) && !answer ? guide : other).add(cell.v);
+      }
+    }
+    other.forEach((t) => guide.delete(t));
+    return guide;
+  }
+  // o material põe um espaço invisível depois do "=" das fórmulas de exemplo e das dicas
+  const MARK = '\u200b';
+  S.isGuide = (r, c, i) => {
+    const v = S.val(r, c, i);
+    if (typeof v === 'string' && (S.guide.has(v) || v.includes(MARK))) return true;
+    return S.isCheck(r, c, i);
+  };
+  // correção automática: a fórmula traz a dica com a resposta, que só deve aparecer depois de um erro
+  S.isCheck = (r, c, i) => {
+    if (!S.isFormula(r, c, i)) return false;
+    const f = S.hf.getCellFormula(S.at(r, c, i));
+    return f.includes(MARK) || f.includes('⏳ Pendente');
+  };
+  S.hasGuide = (g, i) => {
+    const d = S.hf.getSheetDimensions(S.sid(i));
+    const r2 = Math.min(g.r2, d.height - 1), c2 = Math.min(g.c2, d.width - 1);
+    for (let r = g.r1; r <= r2; r++) for (let c = g.c1; c <= c2; c++) if (S.isGuide(r, c, i)) return true;
+    return false;
+  };
+
   S.load = async (aula) => {
     S.aula = aula;
     const resp = await fetch(`dados/aula${aula}.json`, { cache: 'no-cache' });
     const data = await resp.json();
     S.data = data;
+    S.guide = guideTexts(data);
     // muda quando qualquer célula do material muda: um trabalho salvo sobre dados antigos não serve para a correção nova
     S.ver = data.title + '|' + [...JSON.stringify(data.sheets.map((s) => s.cells))].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) | 0, 7);
     const saved = S.readSaved();

@@ -91,7 +91,7 @@
     const { r, c } = S.edit;
     let text = ed().value;
     if (S.edit.sheet !== S.cur) { S.cur = S.edit.sheet; }
-    if (text === S.edit.orig && !opts.fillSel) { S.endEditUI(); S.moveAfter(dr, dc); return true; }
+    if (text === S.edit.orig && (!opts.fillSel || S.isCheck(r, c))) { S.endEditUI(); S.moveAfter(dr, dc); return true; }
     if (S.edit.auto && text.toLowerCase() === S.edit.auto.toLowerCase()) text = S.edit.auto; // aceita a sugestão da coluna
     const entry = (S.style(r, c) || {}).nf === '@' ? { kind: 'text' } : E.parseEntry(text);
     if (entry.kind === 'formula') {

@@ -53,7 +53,7 @@
 
   // valor como o usuário vê
   S.display = (r, c, m = S.meta(), i = S.cur) => {
-    if (S.showFormulas && S.isFormula(r, c, i)) return E.fromEngine(S.hf.getCellFormula(S.at(r, c, i)));
+    if (S.showFormulas && S.isFormula(r, c, i) && !S.isCheck(r, c, i)) return E.fromEngine(S.hf.getCellFormula(S.at(r, c, i)));
     const v = S.val(r, c, i);
     return S.fmtValue(v, (S.style(r, c, m) || {}).nf);
   };
@@ -66,6 +66,7 @@
   };
   // texto do conteúdo para a barra de fórmulas
   S.barText = (r, c) => {
+    if (S.isCheck(r, c)) return S.display(r, c); // mostra o resultado, nunca a fórmula
     if (S.isFormula(r, c)) return E.fromEngine(S.hf.getCellFormula(S.at(r, c)));
     const raw = S.raw(r, c);
     if (raw === null || raw === undefined) return '';
@@ -164,9 +165,13 @@
   S.isGuide = (r, c, i) => {
     const v = S.val(r, c, i);
     if (typeof v === 'string' && (S.guide.has(v) || v.includes(MARK))) return true;
+    return S.isCheck(r, c, i);
+  };
+  // correção automática: a fórmula traz a dica com a resposta, que só deve aparecer depois de um erro
+  S.isCheck = (r, c, i) => {
     if (!S.isFormula(r, c, i)) return false;
     const f = S.hf.getCellFormula(S.at(r, c, i));
-    return f.includes(MARK) || f.includes('⏳ Pendente'); // correção automática: a dica traz a resposta
+    return f.includes(MARK) || f.includes('⏳ Pendente');
   };
   S.hasGuide = (g, i) => {
     const d = S.hf.getSheetDimensions(S.sid(i));

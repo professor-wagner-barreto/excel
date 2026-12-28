@@ -6,7 +6,7 @@
 <title>Simulador de Planilhas · WBarreto</title>
 <meta name="description" content="Simulador de planilhas no navegador, no padrão do Excel para a Web, com correção automática dos exercícios.">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app.css?v=12">
 </head>
 <body>
 <div id="app">
@@ -17,12 +17,15 @@
     <span class="docname" id="docname">Carregando…</span>
     <span class="savestate" id="savestate" title="Seu trabalho fica salvo neste navegador">●&nbsp;Salvo neste navegador</span>
     <span class="grow"></span>
+    <button type="button" class="anda" id="anda" title="Ver o progresso da aula" hidden><span class="trilho"><i></i></span><span id="andatx"></span></button>
+    <button type="button" class="topbtn prox" id="prox" title="Ir para o próximo exercício que falta fazer" hidden>Próximo exercício ›</button>
     <nav class="aulas"><a href="?aula=1" id="lnk1">Aula 1</a><a href="?aula=2" id="lnk2">Aula 2</a></nav>
     <a class="topbtn" href="../" title="Voltar para o site do curso de planilhas">Site do curso</a>
     <a class="topbtn" href="https://professor-wagner-barreto.github.io/" title="Página inicial do professor">← Página inicial</a>
   </header>
   <div class="ribbon">
     <div class="rtabs" id="rtabs" role="tablist"></div>
+    <button type="button" class="recolhe" id="recolhe" aria-controls="rbody" aria-expanded="true"></button>
     <div class="rbody" id="rbody"></div>
   </div>
   <div class="fbar-row">
@@ -75,15 +78,15 @@
 <script src="vendor/hyperformula.full.min.js"></script>
 <script src="vendor/hf-ptPT.js"></script>
 <script src="vendor/chart.umd.min.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/entrada.js"></script>
-<script src="js/core.js"></script>
-<script src="js/funcs.js"></script>
-<script src="js/input.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/features.js"></script>
-<script src="js/charts.js"></script>
-<script src="js/progresso.js"></script>
-<script src="js/main.js"></script>
+<script src="js/engine.js?v=12"></script>
+<script src="js/entrada.js?v=12"></script>
+<script src="js/core.js?v=12"></script>
+<script src="js/funcs.js?v=12"></script>
+<script src="js/input.js?v=12"></script>
+<script src="js/ui.js?v=12"></script>
+<script src="js/features.js?v=12"></script>
+<script src="js/charts.js?v=12"></script>
+<script src="js/progresso.js?v=12"></script>
+<script src="js/main.js?v=12"></script>
 </body>
 </html>

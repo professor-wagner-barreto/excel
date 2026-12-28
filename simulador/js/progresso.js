@@ -1,4 +1,4 @@
-/* Simulador · aviso de exercício correto, atalho da aba Progresso para cada exercício e botão de recomeçar */
+/* Simulador · aviso de exercício correto, andamento no alto da tela, próximo exercício, atalho da aba Progresso e botão de recomeçar */
 (function () {
   'use strict';
   const S = window.S;
@@ -34,6 +34,7 @@
     const novos = (s) => Object.keys(agora).filter((n) => agora[n] === s && antes[n] !== undefined && antes[n] !== s);
     const ok = novos('ok'), feito = novos('feito');
     antes = agora;
+    andamento();
     const msgs = [];
     if (ok.length) msgs.push(ok.length > 1 ? `✅ Exercícios ${lista(ok)} corretos!` : `✅ Exercício ${ok[0]} correto!`);
     if (feito.length) msgs.push(`✋ Exercício ${lista(feito)} feito! Mostre ao professor.`);
@@ -69,6 +70,53 @@
     S.focusKb();
   };
 
+  // ---------- andamento no alto da tela e nas abas, próximo exercício ----------
+  let exs = [], ultimo = null; // exs: [{ n, r, aba }] na ordem da aula; r = linha na aba Progresso
+  const montarLista = () => {
+    const i = indice();
+    exs = [];
+    if (i < 0) return;
+    for (let r = 0; r < S.usedSize(i).rows; r++) { const n = numero(r, i), d = n && destino(r); if (d) exs.push({ n, r, aba: S.book.sheets[d.aba].name }); }
+  };
+  const pronto = (x) => !!antes[x.n];
+  const marcarAbas = () => {
+    document.querySelectorAll('#tabs .stab').forEach((b) => {
+      const nome = S.book.sheets[+b.dataset.i].name, L = exs.filter((x) => x.aba === nome);
+      b.classList.toggle('feito', L.length > 0 && L.every(pronto));
+    });
+  };
+  /* resumo lido pela home e pela página do curso */
+  const gravarAndamento = (ok) => {
+    try {
+      const a = JSON.parse(localStorage.getItem('wb-andamento') || '{}');
+      a['planilhas-' + S.aula] = { ok, n: exs.length, onde: S.meta().name, em: Date.now() };
+      localStorage.setItem('wb-andamento', JSON.stringify(a));
+    } catch (e) { /* o simulador funciona sem o resumo */ }
+  };
+  const andamento = () => {
+    const ok = exs.filter(pronto).length, n = exs.length;
+    $('anda').hidden = !n; $('prox').hidden = !n || ok === n;
+    $('andatx').textContent = ok === n ? 'Aula completa' : `${ok} de ${n}`;
+    $('anda').querySelector('i').style.width = (n ? (ok / n) * 100 : 0) + '%';
+    marcarAbas();
+    if (n) gravarAndamento(ok);
+  };
+  /* a partir de onde o aluno está: o próximo pendente desta aba, depois os das seguintes, depois os que ficaram para trás */
+  const proximo = () => {
+    const nome = S.meta().name, k = exs.findIndex((x) => x.n === ultimo);
+    let ini = k >= 0 && exs[k].aba === nome ? k + 1 : exs.findIndex((x) => x.aba === nome);
+    if (ini < 0) ini = 0;
+    for (let j = 0; j < exs.length; j++) { const x = exs[(ini + j) % exs.length]; if (!pronto(x)) return x; }
+    return null;
+  };
+  const irProximo = () => {
+    if (S.edit && !S.commitEdit()) return;
+    const x = proximo();
+    if (!x) return;
+    ultimo = x.n;
+    S.irParaExercicio(x.r);
+  };
+
   // ---------- botão para recomeçar a aula, abaixo da lista ----------
   const criarRecomeco = () => {
     const d = document.createElement('div');
@@ -88,8 +136,15 @@
 
   S.initProgresso = () => {
     antes = ler();
+    montarLista();
     criarRecomeco();
     S.on('changed', conferir);
+    S.on('sheet', andamento);
+    S.on('render', marcarAbas);
+    ['anda', 'prox'].forEach((id) => $(id).addEventListener('mousedown', (ev) => ev.preventDefault())); // mantém o foco na planilha
+    $('prox').onclick = irProximo;
+    $('anda').onclick = () => S.switchSheet(indice());
+    andamento();
     $('scroller').addEventListener('click', (ev) => {
       if (S.edit || ev.shiftKey || ev.ctrlKey || ev.metaKey) return;
       const td = ev.target.closest('#grid tr.ir td');

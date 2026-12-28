@@ -16,6 +16,7 @@
     }
     $('docname').textContent = S.book.title;
     S.initInput();
+    S.initZoom();
     S.initRibbon();
     S.initTabs();
     S.initPivotPane();

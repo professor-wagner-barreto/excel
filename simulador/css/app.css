@@ -255,3 +255,33 @@ label.dis { color: #999; }
 .status .zap { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
 .status .zap svg { width: 14px; height: 14px; flex: none; }
 @media (max-width: 760px) { .status .contato { margin-left: 8px; overflow: hidden; text-overflow: ellipsis; } }
+
+/* andamento da aula, próximo exercício e faixa recolhida */
+.top .anda { display: flex; align-items: center; gap: 8px; border: 0; background: none; color: #fff; font-size: 13px; padding: 6px 8px; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+.top .anda:hover { background: rgba(255,255,255,.12); }
+.top .anda .trilho { width: 84px; height: 7px; border-radius: 4px; background: rgba(0,0,0,.28); overflow: hidden; }
+.top .anda i { display: block; height: 100%; background: #fff; border-radius: 4px; }
+.top button.prox { background: #fff; color: var(--green-top); border-color: #fff; font-weight: 600; font-family: inherit; cursor: pointer; }
+.top button.prox:hover { background: var(--green-l); }
+.top a:focus-visible, .top button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.top [hidden] { display: none; }
+.ribbon { position: relative; }
+.rtabs { padding-right: 48px; }
+.recolhe { position: absolute; right: 8px; top: 5px; width: 32px; height: 28px; border: 0; border-radius: 4px; background: var(--rib); color: var(--muted); font-size: 13px; cursor: pointer; }
+.recolhe:hover { background: #ececec; }
+.recolhe:focus-visible { outline: 2px solid var(--green); }
+.compacta .rbody { display: none; }
+.compacta .rtabs { padding-bottom: 4px; }
+.stab.feito::before { content: "✓ "; color: var(--green); font-weight: 700; }
+@media (max-width: 1500px) { .top .appname, .top .sep { display: none; } }
+@media (max-width: 1240px) { .top .savestate { display: none; } }
+@media (max-width: 1000px) { .top .docname { display: none; } }
+@media (max-width: 760px) {
+  .top { gap: 6px; padding: 0 8px; }
+  .top .brand { flex: none; width: 26px; overflow: hidden; } .top .brand img { max-width: none; }
+  .top .aulas a { padding: 4px 8px; } .top .anda { padding: 4px; } .top .anda .trilho { display: none; }
+  .top .topbtn { font-size: 0; padding: 4px 8px; }
+  .top .topbtn::before { content: "Curso"; font-size: 12px; } .top .topbtn:last-child::before { content: "Início"; } .top button.prox::before { content: "Próximo"; }
+}
+/* tela estreita: o logo já leva ao site do curso */
+@media (max-width: 1000px) { .top a.topbtn[href="../"] { display: none; } }

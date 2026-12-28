@@ -215,7 +215,15 @@
   S.registerCmd('fillRight', () => S.fillRight());
   S.registerCmd('showFormulas', () => { S.showFormulas = !S.showFormulas; S.renderGrid(); S.renderRibbon(); });
   S.registerCmd('gridlines', () => S.mutate(() => { S.meta().grid = !S.meta().grid; }, { batch: false }));
-  S.registerCmd('zoom', (d) => { S.zoom = Math.max(0.5, Math.min(2, Math.round((S.zoom + d) * 10) / 10)); S.renderGrid(); $('zoomv').textContent = Math.round(S.zoom * 100) + '%'; });
+  S.registerCmd('zoom', (d) => { S.zoom = Math.max(0.5, Math.min(2, Math.round((S.zoom + d) * 10) / 10)); S.renderGrid(); mostraZoom(); try { localStorage.setItem('wb-zoom-planilha', S.zoom); } catch (e) { /* sem gravação: vale só agora */ } });
+  const mostraZoom = () => { $('zoomv').textContent = Math.round(S.zoom * 100) + '%'; };
+  /* zoom escolhido pelo aluno; em tela larga começa maior, porque as aulas cabem em cerca de 1300 px */
+  S.initZoom = () => {
+    let z = 0;
+    try { z = +localStorage.getItem('wb-zoom-planilha'); } catch (e) { /* usa o padrão */ }
+    S.zoom = z >= 0.5 && z <= 2 ? z : innerWidth >= 1700 ? 1.2 : 1;
+    mostraZoom();
+  };
   S.registerCmd('freezeTop', () => S.mutate(() => { S.meta().frz = { r: 1, c: 0 }; }, { batch: false }));
   S.registerCmd('freezeHere', () => S.mutate(() => { S.meta().frz = { r: S.sel.r, c: 0 }; }, { batch: false }));
   S.registerCmd('unfreeze', () => S.mutate(() => { S.meta().frz = { r: 0, c: 0 }; }, { batch: false }));
@@ -519,11 +527,25 @@
     for (const t of S._ribbon) for (const g of t.groups || []) for (const it of g.items) if (it.id === id) return it;
     return null;
   }
+  /* recolher a faixa de opções, como no Excel (Ctrl+F1): sobra mais tela para a planilha */
+  const recolher = (sim) => {
+    const b = $('recolhe');
+    $('app').classList.toggle('compacta', sim);
+    b.textContent = sim ? '▾' : '▴';
+    b.title = sim ? 'Mostrar a faixa de opções (Ctrl+F1)' : 'Recolher a faixa de opções (Ctrl+F1)';
+    b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', !sim);
+  };
   S.initRibbon = () => {
+    recolher(false);
+    const alternar = () => recolher(!$('app').classList.contains('compacta'));
+    $('recolhe').addEventListener('mousedown', (ev) => ev.preventDefault()); // não tira o foco da célula
+    $('recolhe').onclick = alternar;
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'F1' && ev.ctrlKey) { ev.preventDefault(); ev.stopPropagation(); alternar(); } }, true);
     $('rtabs').addEventListener('click', (ev) => {
       const b = ev.target.closest('.rtab');
       if (!b) return;
       if (b.dataset.tab === 'arquivo') { S.fileMenu(b); return; }
+      recolher(false);
       S.activeTab = b.dataset.tab; if (!['tabela', 'grafico', 'pivot'].includes(b.dataset.tab)) S._prevTab = b.dataset.tab;
       S.renderRibbon();
     });

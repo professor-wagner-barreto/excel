@@ -3,6 +3,7 @@
   'use strict';
   const S = window.S;
   const $ = (id) => document.getElementById(id);
+  const FB = window.WBFeedback || { convite: () => '', andamento() {} }; // convite para o formulário de opinião (/padrao/feedback.js)
   const ABA = 'Progresso';
   const COL_STATUS = 4; // coluna E
   const indice = () => S.book.sheets.findIndex((m) => m.name === ABA);
@@ -99,7 +100,7 @@
     $('andatx').textContent = ok === n ? 'Aula completa' : `${ok} de ${n}`;
     $('anda').querySelector('i').style.width = (n ? (ok / n) * 100 : 0) + '%';
     marcarAbas();
-    if (n) gravarAndamento(ok);
+    if (n) { gravarAndamento(ok); FB.andamento('planilhas-' + S.aula, ok === n); }
   };
   /* a partir de onde o aluno está: o próximo pendente desta aba, depois os das seguintes, depois os que ficaram para trás */
   const proximo = () => {
@@ -125,12 +126,18 @@
     ['mousedown', 'dblclick', 'contextmenu'].forEach((t) => d.addEventListener(t, (ev) => ev.stopPropagation()));
     d.querySelector('button').onclick = () => { if (!S.edit || S.commitEdit()) S.recomecarAula(); };
     $('gridwrap').appendChild(d);
+    const f = document.createElement('div');
+    f.id = 'opiniao'; f.innerHTML = FB.convite('planilhas-' + S.aula);
+    ['mousedown', 'dblclick', 'contextmenu'].forEach((t) => f.addEventListener(t, (ev) => ev.stopPropagation()));
+    if (f.firstChild) $('gridwrap').appendChild(f);
     S.on('render', () => {
       let ult = -1;
       if (S.meta().name === ABA) for (let r = 0; r < S.usedSize().rows; r++) if (numero(r, S.cur)) ult = r;
       const p = ult < 0 ? null : S.cellRect(ult + 2, 0);
       d.style.display = p ? 'flex' : 'none';
       if (p) { d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; }
+      f.style.display = p ? 'block' : 'none';
+      if (p) { f.style.left = p.x + 'px'; f.style.top = p.y + d.offsetHeight + 16 + 'px'; }
     });
   };
 
